@@ -1,6 +1,10 @@
 
 package com.example.callblocker.service
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.telephony.PhoneStateListener
+import java.util.concurrent.ConcurrentHashMap
 import android.os.Build
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
@@ -22,6 +26,125 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 class CallScreeningServiceImpl : CallScreeningService() {
 
+    override fun onCreate() {
+    super.onCreate()
+
+    if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE)
+        != PackageManager.PERMISSION_GRANTED
+    ) {
+        Log.w(TAG, "READ_PHONE_STATE izni yok.")
+        return
+    }
+
+    val subscriptionManager =
+        getSystemService(SubscriptionManager::class.java)
+
+    val telephonyManager =
+        getSystemService(TelephonyManager::class.java)
+
+    val subscriptions = try {
+        subscriptionManager?.activeSubscriptionInfoList.orEmpty()
+    } catch (e: Exception) {
+        Log.e(TAG, "SIM listesi okunamadı.", e)
+        emptyList()
+    }
+
+    Log.d(TAG, "========== SIM ÇAĞRI DURUMLARI ==========")
+
+subscriptions.forEach { info ->
+
+    val state = simCallStates[info.subscriptionId]
+
+    val stateName = when (state) {
+        TelephonyManager.CALL_STATE_IDLE -> "IDLE"
+        TelephonyManager.CALL_STATE_RINGING -> "RINGING"
+        TelephonyManager.CALL_STATE_OFFHOOK -> "OFFHOOK"
+        else -> "BİLGİ BEKLENİYOR"
+    }
+
+    Log.d(
+        TAG,
+        "Slot=${info.simSlotIndex}, " +
+            "SubscriptionId=${info.subscriptionId}, " +
+            "State=$stateName"
+    )
+}
+
+val ringingSims = subscriptions.filter {
+    simCallStates[it.subscriptionId] ==
+        TelephonyManager.CALL_STATE_RINGING
+}
+
+Log.d(
+    TAG,
+    "RINGING SIM sayısı: ${ringingSims.size}"
+)
+
+if (ringingSims.size == 1) {
+    val sim = ringingSims.first()
+
+    Log.d(
+        TAG,
+        "TEK RINGING SIM ADAYI: " +
+            "Slot=${sim.simSlotIndex}, " +
+            "SubscriptionId=${sim.subscriptionId}, " +
+            "CountryISO=${sim.countryIso}"
+    )
+}
+
+Log.d(TAG, "========== SIM ÇAĞRI DURUMLARI SON ==========")
+
+    Log.d(TAG, "SIM çağrı dinleyicileri başlatılıyor.")
+
+    subscriptions.forEach { info ->
+
+        val subId = info.subscriptionId
+
+        val perSimManager =
+            telephonyManager?.createForSubscriptionId(subId)
+                ?: return@forEach
+
+        val listener = object : PhoneStateListener() {
+
+            override fun onCallStateChanged(
+                state: Int,
+                phoneNumber: String?
+            ) {
+                simCallStates[subId] = state
+
+                val stateName = when (state) {
+                    TelephonyManager.CALL_STATE_IDLE -> "IDLE"
+                    TelephonyManager.CALL_STATE_RINGING -> "RINGING"
+                    TelephonyManager.CALL_STATE_OFFHOOK -> "OFFHOOK"
+                    else -> "UNKNOWN"
+                }
+
+                Log.d(
+                    TAG,
+                    "SIM ÇAĞRI DURUMU: " +
+                        "Slot=${info.simSlotIndex}, " +
+                        "SubscriptionId=$subId, " +
+                        "State=$stateName"
+                )
+            }
+        }
+
+        try {
+            perSimManager.listen(
+                listener,
+                PhoneStateListener.LISTEN_CALL_STATE
+            )
+
+            simCallStateListeners.add(
+                perSimManager to listener
+            )
+
+        } catch (e: SecurityException) {
+            Log.e(TAG, "SIM çağrı dinleyicisi başlatılamadı.", e)
+        }
+    }
+}
+
     companion object {
         private const val TAG = "CallBlockerScreening"
         private const val DATABASE_TIMEOUT = 3000L
@@ -29,6 +152,11 @@ class CallScreeningServiceImpl : CallScreeningService() {
 
     private val serviceScope =
         CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val simCallStates = ConcurrentHashMap<Int, Int>()
+
+private val simCallStateListeners =
+    mutableListOf<Pair<TelephonyManager, PhoneStateListener>>()
 
     override fun onScreenCall(callDetails: Call.Details) {
 
@@ -297,7 +425,19 @@ logPhoneAccountDiagnostics(callDetails, subscriptions)
     }
 
     override fun onDestroy() {
-        serviceScope.cancel()
-        super.onDestroy()
+
+    simCallStateListeners.forEach { (manager, listener) ->
+        manager.listen(
+            listener,
+            PhoneStateListener.LISTEN_NONE
+        )
     }
+
+    simCallStateListeners.clear()
+    simCallStates.clear()
+
+    serviceScope.cancel()
+
+    super.onDestroy()
+}
 }
