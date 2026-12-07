@@ -146,4 +146,40 @@ class PhoneNumberMatcherTest {
 
         assertFalse(result)
     }
+
+    @Test
+fun germanNumberWithDoubleZeroMatchesGermanRule() {
+    assertTrue(
+        PhoneNumberMatcher.matches(
+            context,
+            "004915112345678",
+            createRule("+49", "15112345678"),
+            null
+        )
+    )
+}
+
+@Test
+fun turkishInternationalNumberDoesNotMatchGermanRule() {
+    assertFalse(
+        PhoneNumberMatcher.matches(
+            context,
+            "+905371234567",
+            createRule("+49", "5371234567"),
+            "TR"
+        )
+    )
+}
+
+@Test
+fun unknownCountryDoesNotMatchNationalNumber() {
+    assertFalse(
+        PhoneNumberMatcher.matches(
+            context,
+            "05371234567",
+            createRule("+90", "5371234567"),
+            null
+        )
+    )
+}
 }

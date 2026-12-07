@@ -187,8 +187,8 @@ serviceScope.launch {
             awaitRingingSubscription(subscriptions)
 
         val resolvedSubscriptionId =
-            incomingSubscriptionId
-                ?: ringingSubscription?.subscriptionId
+            ringingSubscription?.subscriptionId
+                ?: incomingSubscriptionId
 
         Log.d(
             TAG,

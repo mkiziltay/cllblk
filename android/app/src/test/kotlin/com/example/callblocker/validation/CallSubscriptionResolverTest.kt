@@ -53,13 +53,13 @@ class CallSubscriptionResolverTest {
     }
 
     @Test
-    fun blankCountriesAreIgnored() {
-        val result = CallSubscriptionResolver.resolveCommonCountry(
+fun blankCountriesReturnNull() {
+    assertNull(
+        CallSubscriptionResolver.resolveCommonCountry(
             listOf("", "TR", " ")
         )
-
-        assertEquals("TR", result)
-    }
+    )
+}
 
     @Test
     fun allBlankCountriesReturnNull() {
@@ -69,4 +69,41 @@ class CallSubscriptionResolverTest {
 
         assertNull(result)
     }
+
+    @Test
+fun turkishAndGermanSimsReturnNull() {
+    assertNull(
+        CallSubscriptionResolver.resolveCommonCountry(
+            listOf("TR", "DE")
+        )
+    )
+}
+
+@Test
+fun germanAndUkSimsReturnNull() {
+    assertNull(
+        CallSubscriptionResolver.resolveCommonCountry(
+            listOf("DE", "GB")
+        )
+    )
+}
+
+@Test
+fun countriesWithDifferentLetterCasesReturnCommonCountry() {
+    assertEquals(
+        "TR",
+        CallSubscriptionResolver.resolveCommonCountry(
+            listOf("tr", "TR", "Tr")
+        )
+    )
+}
+
+@Test
+fun missingCountryInformationReturnsNull() {
+    assertNull(
+        CallSubscriptionResolver.resolveCommonCountry(
+            listOf("TR", null ?: "")
+        )
+    )
+}
 }
