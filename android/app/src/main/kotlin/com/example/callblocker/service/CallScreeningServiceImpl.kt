@@ -1,6 +1,10 @@
 
 package com.example.callblocker.service
 
+import android.os.Build
+import android.telecom.TelecomManager
+import android.telephony.TelephonyManager
+import android.telephony.SubscriptionInfo
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.telephony.SubscriptionManager
@@ -40,6 +44,9 @@ class CallScreeningServiceImpl : CallScreeningService() {
             Log.e(TAG, "Aktif SIM bilgileri okunamadı.", e)
             emptyList()
         }
+
+        // Telefon hesapları ve SIM abonelikleri teşhisi
+logPhoneAccountDiagnostics(callDetails, subscriptions)
 
         val incomingSubscriptionId =
             subscriptionManager?.let {
@@ -171,6 +178,95 @@ class CallScreeningServiceImpl : CallScreeningService() {
             }
         }
     }
+
+    private fun logPhoneAccountDiagnostics(
+    callDetails: Call.Details,
+    subscriptions: List<SubscriptionInfo>
+) {
+    Log.d(TAG, "========== PHONE ACCOUNT TEŞHİSİ ==========")
+
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+        Log.d(TAG, "getSubscriptionId(handle) API 30 gerektiriyor.")
+        return
+    }
+
+    val telecomManager =
+        getSystemService(TelecomManager::class.java)
+
+    val telephonyManager =
+        getSystemService(TelephonyManager::class.java)
+
+    val incomingHandle = callDetails.accountHandle
+
+    Log.d(
+        TAG,
+        "Gelen çağrının AccountHandle: " +
+            if (incomingHandle == null) "NULL" else "MEVCUT"
+    )
+
+    fun inspectHandle(
+        source: String,
+        handle: android.telecom.PhoneAccountHandle
+    ) {
+        val accountId = handle.id.orEmpty()
+
+        // Hassas hesap kimliğini tamamen loglamıyoruz.
+        val maskedId = if (accountId.length > 4) {
+            "****${accountId.takeLast(4)}"
+        } else {
+            "****"
+        }
+
+        val subscriptionId = try {
+            telephonyManager.getSubscriptionId(handle)
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Subscription ID için izin hatası.", e)
+            SubscriptionManager.INVALID_SUBSCRIPTION_ID
+        } catch (e: Exception) {
+            Log.e(TAG, "Subscription ID okunamadı.", e)
+            SubscriptionManager.INVALID_SUBSCRIPTION_ID
+        }
+
+        val subscription = subscriptions.firstOrNull {
+            it.subscriptionId == subscriptionId
+        }
+
+        Log.d(
+            TAG,
+            "$source: ID=$maskedId, " +
+                "Component=${handle.componentName.flattenToShortString()}, " +
+                "SubscriptionId=$subscriptionId, " +
+                "Slot=${subscription?.simSlotIndex ?: "BULUNAMADI"}, " +
+                "CountryISO=${subscription?.countryIso ?: "BULUNAMADI"}"
+        )
+    }
+
+    if (incomingHandle != null) {
+        inspectHandle("GELEN ÇAĞRI HESABI", incomingHandle)
+    }
+
+    try {
+        val accounts =
+            telecomManager?.callCapablePhoneAccounts.orEmpty()
+
+        Log.d(TAG, "Kayıtlı arama hesabı sayısı: ${accounts.size}")
+
+        accounts.forEach { handle ->
+            inspectHandle("KAYITLI HESAP", handle)
+
+            if (incomingHandle != null && handle == incomingHandle) {
+                Log.d(TAG, "Gelen çağrı hesabı kayıtlı hesapla eşleşti.")
+            }
+        }
+
+    } catch (e: SecurityException) {
+        Log.e(TAG, "Telefon hesapları okunamadı: izin hatası.", e)
+    } catch (e: Exception) {
+        Log.e(TAG, "Telefon hesapları okunurken hata oluştu.", e)
+    }
+
+    Log.d(TAG, "========== PHONE ACCOUNT TEŞHİSİ SON ==========")
+}
 
     private fun createResponse(
         shouldBlock: Boolean
