@@ -58,9 +58,16 @@ object CallSubscriptionResolver {
         countries: List<String>
     ): String? {
 
+        // Herhangi bir SIM'in ülke bilgisi yoksa
+        // ortak ülke güvenilir kabul edilmez.
+        if (countries.isEmpty() ||
+            countries.any { it.isBlank() }
+        ) {
+            return null
+        }
+
         val normalizedCountries = countries
             .map { it.trim().uppercase() }
-            .filter { it.isNotBlank() }
             .distinct()
 
         return normalizedCountries.singleOrNull()
