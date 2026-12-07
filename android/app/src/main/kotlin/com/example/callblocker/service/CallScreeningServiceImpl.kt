@@ -5,6 +5,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.telephony.PhoneStateListener
 import java.util.concurrent.ConcurrentHashMap
+import android.telephony.SubscriptionInfo
+import kotlinx.coroutines.delay
 import android.os.Build
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
@@ -203,30 +205,7 @@ logPhoneAccountDiagnostics(callDetails, subscriptions)
                 info.subscriptionId to it
             }
         }
-
-        // Çağrı SIM'i biliniyorsa yalnızca o SIM'i kullan.
-        // Bilinmiyorsa bütün aktif SIM'lerin ülkeleri aynı olmalı.
-        val countryForMatching = if (incomingSubscriptionId != null) {
-
-            simCountries.firstOrNull {
-                it.first == incomingSubscriptionId
-            }?.second
-
-        } else {
-
-            val allSimCountriesKnown =
-                subscriptions.isNotEmpty() &&
-                    simCountries.size == subscriptions.size
-
-            val distinctCountries =
-                simCountries.map { it.second }.distinct()
-
-            if (allSimCountriesKnown && distinctCountries.size == 1) {
-                distinctCountries.first()
-            } else {
-                null
-            }
-        }
+        
 
         Log.d(TAG, "Gelen arama: ${maskPhoneNumber(phoneNumber)}")
         Log.d(
@@ -245,6 +224,58 @@ logPhoneAccountDiagnostics(callDetails, subscriptions)
         serviceScope.launch {
 
             try {
+
+                // Çağrı SIM'i biliniyorsa yalnızca o SIM'i kullan.
+                // Bilinmiyorsa bütün aktif SIM'lerin ülkeleri aynı olmalı.
+                // Çağrının hangi SIM üzerinden geldiğini belirle.
+val ringingSubscription =
+    awaitRingingSubscription(subscriptions)
+
+val resolvedSubscriptionId =
+    incomingSubscriptionId ?: ringingSubscription?.subscriptionId
+
+Log.d(
+    TAG,
+    "Çözümlenen çağrı SIM: ${resolvedSubscriptionId ?: "BELİRLENEMEDİ"}"
+)
+
+// Numara eşleştirmesi için kullanılacak ülkeyi belirle.
+val countryForMatching: String? =
+    if (resolvedSubscriptionId != null) {
+
+        // Çağrı SIM'i belirlendiyse yalnızca o SIM'i kullan.
+        subscriptions
+            .firstOrNull {
+                it.subscriptionId == resolvedSubscriptionId
+            }
+            ?.let { info ->
+                SimCountryResolver.getCountryIso(
+                    this,
+                    info.subscriptionId
+                )
+            }
+
+    } else {
+
+        // Çağrı SIM'i belirlenemediyse ortak ülke kontrolü yap.
+        val countries = subscriptions.map { info ->
+            SimCountryResolver.getCountryIso(
+                this,
+                info.subscriptionId
+            )
+        }
+
+        if (countries.any { it.isNullOrBlank() }) {
+            null
+        } else {
+            CallSubscriptionResolver.resolveCommonCountry(countries)
+        }
+    }
+
+Log.d(
+    TAG,
+    "Eşleştirme için SIM ülkesi: ${countryForMatching ?: "BELİRLENEMEDİ"}"
+)
 
                 val dao = AppDatabase
                     .getDatabase(applicationContext)
@@ -439,5 +470,34 @@ logPhoneAccountDiagnostics(callDetails, subscriptions)
     serviceScope.cancel()
 
     super.onDestroy()
+}
+
+private suspend fun awaitRingingSubscription(
+    subscriptions: List<SubscriptionInfo>
+): SubscriptionInfo? {
+
+    return withTimeoutOrNull(600L) {
+
+        while (true) {
+
+            val ringingSims = subscriptions.filter {
+                simCallStates[it.subscriptionId] ==
+                    TelephonyManager.CALL_STATE_RINGING
+            }
+
+            if (ringingSims.size == 1) {
+                return@withTimeoutOrNull ringingSims.first()
+            }
+
+            if (ringingSims.size > 1) {
+                Log.w(TAG, "Birden fazla SIM RINGING. SIM belirlenemedi.")
+                return@withTimeoutOrNull null
+            }
+
+            delay(50)
+        }
+
+        null
+    }
 }
 }
