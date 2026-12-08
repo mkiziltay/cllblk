@@ -12,6 +12,7 @@ import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.util.Log
 import com.example.callblocker.database.AppDatabase
+import com.example.callblocker.database.BlockedCall
 import com.example.callblocker.validation.CallSubscriptionResolver
 import com.example.callblocker.validation.PhoneNumberMatcher
 import com.example.callblocker.validation.SimCountryResolver
@@ -266,22 +267,66 @@ Log.d(
             return@launch
         }
 
-        // 4. Gelen numarayı aktif kurallarla karşılaştır.
-        val shouldBlock = activeRules.any { rule ->
+        // 4. Gelen numarayla eşleşen kuralı bul.
+val matchedRule = activeRules.firstOrNull { rule ->
 
-            PhoneNumberMatcher.matches(
-                applicationContext,
-                phoneNumber,
-                rule,
-                countryForMatching
+    PhoneNumberMatcher.matches(
+        applicationContext,
+        phoneNumber,
+        rule,
+        countryForMatching
+    )
+}
+
+val shouldBlock = matchedRule != null
+
+        // 5. Engellenen aramayı veritabanına kaydet.
+if (matchedRule != null && !phoneNumber.isNullOrBlank()) {
+
+    try {
+
+        val savedId = withTimeoutOrNull(1000L) {
+
+            AppDatabase
+                .getDatabase(applicationContext)
+                .blockedCallDao()
+                .insert(
+                    BlockedCall(
+                        phoneNumber = phoneNumber,
+                        countryCode = matchedRule.countryCode,
+                        matchedRuleId = matchedRule.id,
+                        matchedRuleDescription = matchedRule.description
+                    )
+                )
+        }
+
+        if (savedId != null) {
+            Log.d(
+                TAG,
+                "Engellenen arama veritabanına kaydedildi. ID=$savedId"
+            )
+        } else {
+            Log.w(
+                TAG,
+                "Engellenen arama kaydı zaman aşımına uğradı."
             )
         }
 
+    } catch (e: Exception) {
+
+        Log.e(
+            TAG,
+            "Engellenen arama veritabanına kaydedilemedi.",
+            e
+        )
+    }
+}
+        
         Log.d(TAG, "Aktif kural sayısı: ${activeRules.size}")
 
         Log.d(TAG, "Engelleme kararı: $shouldBlock")
 
-        // 5. Arama kararını Android'e bildir.
+        // 6. Arama kararını Android'e bildir.
         respondToCall(
             callDetails,
             createResponse(shouldBlock)

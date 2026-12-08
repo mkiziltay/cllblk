@@ -94,6 +94,35 @@ class CallBlockerService {
     return result ?? 0;
   }
 
+  
+  // Engellenen bütün aramaları getir
+  static Future<List<Map<String, dynamic>>> getBlockedCalls() async {
+    final result = await _channel.invokeMethod<List<dynamic>>(
+      'getBlockedCalls',
+    );
+
+    if (result == null) {
+      return [];
+    }
+
+    return result
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList();
+  }
+
+  // Tek bir engellenen arama kaydını sil
+  static Future<void> deleteBlockedCall(int id) async {
+    await _channel.invokeMethod('deleteBlockedCall', {
+      'id': id,
+    });
+  }
+
+  // Bütün engellenen arama geçmişini sil
+  static Future<void> deleteAllBlockedCalls() async {
+    await _channel.invokeMethod('deleteAllBlockedCalls');
+  }
+
+
   // Android arama filtreleme rolü verilmiş mi?
   static Future<bool> isCallScreeningRoleHeld() async {
     final result = await _channel.invokeMethod<bool>(

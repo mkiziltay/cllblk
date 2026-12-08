@@ -1,14 +1,219 @@
 
 import 'package:flutter/material.dart';
+import '../services/call_blocker_service.dart';
 
-class HistoryScreen extends StatelessWidget {
+class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
+
+  @override
+  State<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends State<HistoryScreen> {
+  List<Map<String, dynamic>> blockedCalls = [];
+
+  bool isLoading = true;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    loadBlockedCalls();
+  }
+
+  Future<void> loadBlockedCalls() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
+    try {
+      final calls = await CallBlockerService.getBlockedCalls();
+
+      if (!mounted) return;
+
+      setState(() {
+        blockedCalls = calls;
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        errorMessage = 'Arama geçmişi yüklenemedi: $e';
+        isLoading = false;
+      });
+    }
+  }
+
+  String formatTimestamp(dynamic timestamp) {
+    if (timestamp == null) return 'Tarih bilinmiyor';
+
+    final date = DateTime.fromMillisecondsSinceEpoch(
+      (timestamp as num).toInt(),
+    );
+
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final year = date.year.toString();
+
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+
+    return '$day.$month.$year - $hour:$minute';
+  }
+
+  Future<bool> confirmAction({
+    required String title,
+    required String message,
+  }) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Vazgeç'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text(
+                'Sil',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    return result ?? false;
+  }
+
+  Future<void> deleteCall(int id) async {
+    final confirmed = await confirmAction(
+      title: 'Arama kaydını sil',
+      message: 'Bu engellenen arama kaydını silmek istiyor musunuz?',
+    );
+
+    if (!confirmed || !mounted) return;
+
+    try {
+      await CallBlockerService.deleteBlockedCall(id);
+
+      if (!mounted) return;
+
+      await loadBlockedCalls();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Arama kaydı silindi.'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Kayıt silinemedi: $e'),
+        ),
+      );
+    }
+  }
+
+  Future<void> deleteAllCalls() async {
+    if (blockedCalls.isEmpty) return;
+
+    final confirmed = await confirmAction(
+      title: 'Bütün geçmişi sil',
+      message:
+          'Engellenen bütün arama kayıtları kalıcı olarak silinecek. Emin misiniz?',
+    );
+
+    if (!confirmed || !mounted) return;
+
+    try {
+      await CallBlockerService.deleteAllBlockedCalls();
+
+      if (!mounted) return;
+
+      await loadBlockedCalls();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Bütün arama geçmişi temizlendi.'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Geçmiş temizlenemedi: $e'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Engellenen Aramalar')),
-      body: const Center(
+      appBar: AppBar(
+        title: const Text('Engellenen Aramalar'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Yenile',
+            onPressed: loadBlockedCalls,
+          ),
+          if (blockedCalls.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.delete_sweep),
+              tooltip: 'Bütün geçmişi sil',
+              onPressed: deleteAllCalls,
+            ),
+        ],
+      ),
+      body: _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    if (errorMessage != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(errorMessage!),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: loadBlockedCalls,
+              child: const Text('Tekrar Dene'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (blockedCalls.isEmpty) {
+      return const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -17,6 +222,64 @@ class HistoryScreen extends StatelessWidget {
             Text('Henüz engellenen arama bulunmuyor.'),
           ],
         ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: loadBlockedCalls,
+      child: ListView.builder(
+        itemCount: blockedCalls.length,
+        itemBuilder: (context, index) {
+          final call = blockedCalls[index];
+
+          final id = (call['id'] as num).toInt();
+
+          final phoneNumber =
+              call['phoneNumber']?.toString() ??
+                  'Bilinmeyen numara';
+
+          final description =
+              call['matchedRuleDescription']?.toString() ?? '';
+
+          return Card(
+            margin: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 6,
+            ),
+            child: ListTile(
+              leading: const CircleAvatar(
+                child: Icon(
+                  Icons.block,
+                  color: Colors.red,
+                ),
+              ),
+              title: Text(
+                phoneNumber,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 4),
+                  Text(formatTimestamp(call['callTimestamp'])),
+                  if (description.isNotEmpty)
+                    Text('Kural: $description'),
+                ],
+              ),
+              isThreeLine: description.isNotEmpty,
+              trailing: IconButton(
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.red,
+                ),
+                tooltip: 'Kaydı sil',
+                onPressed: () => deleteCall(id),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

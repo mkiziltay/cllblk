@@ -231,6 +231,10 @@ private fun requestPhoneStatePermission(
             .getDatabase(applicationContext)
             .blockingRuleDao()
 
+        val blockedCallDao = AppDatabase
+    .getDatabase(applicationContext)
+    .blockedCallDao()
+
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             CHANNEL
@@ -430,6 +434,36 @@ private fun requestPhoneStatePermission(
 
                                 dao.deleteRules(ruleIds)
                             }
+
+                            "getBlockedCalls" -> {
+    blockedCallDao.getAllBlockedCalls()
+        .first()
+        .map { blockedCall ->
+            mapOf(
+                "id" to blockedCall.id,
+                "phoneNumber" to blockedCall.phoneNumber,
+                "countryCode" to blockedCall.countryCode,
+                "matchedRuleId" to blockedCall.matchedRuleId,
+                "matchedRuleDescription" to
+                    blockedCall.matchedRuleDescription,
+                "callTimestamp" to blockedCall.callTimestamp
+            )
+        }
+}
+        "deleteBlockedCall" -> {
+    val args = call.arguments as? Map<*, *>
+        ?: throw IllegalArgumentException("Geçersiz parametreler")
+
+    val id = (args["id"] as? Number)?.toLong()
+        ?: throw IllegalArgumentException("Kayıt ID gerekli")
+
+    blockedCallDao.deleteById(id)
+    true
+}
+        "deleteAllBlockedCalls" -> {
+    blockedCallDao.deleteAll()
+    true
+}
 
                             else -> throw IllegalArgumentException(
                                 "Desteklenmeyen metot: ${call.method}"

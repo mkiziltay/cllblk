@@ -27,8 +27,6 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _checkingPhoneState = true;
   bool _requestingPhoneState = false;
 
-  bool _permissionFlowStarted = false;
-
   @override
   void initState() {
     super.initState();
