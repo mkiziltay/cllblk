@@ -23,6 +23,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import com.example.callblocker.validation.CallCountryMatchingResolver
 
 class CallScreeningServiceImpl : CallScreeningService() {
 
@@ -197,59 +198,29 @@ serviceScope.launch {
             }"
         )
 
+        
         // 2. Numara eşleştirmesi için ülkeyi belirle.
-        val countryForMatching: String? =
-            if (resolvedSubscriptionId != null) {
 
-                // Çağrı SIM'i belirlendiyse sadece o SIM'i kullan.
-                val selectedSubscription =
-                    subscriptions.firstOrNull {
-                        it.subscriptionId == resolvedSubscriptionId
-                    }
+        // Daha önce okunan SIM ülkelerini abonelik ID'siyle eşleştir.
+        // Ülke bilgisi okunamayan SIM'ler null olarak korunur.
+        val countryBySubscriptionId =
+            subscriptions.associate { info ->
 
-                if (selectedSubscription != null) {
-
-                    SimCountryResolver.getCountryIso(
-                        applicationContext,
-                        selectedSubscription.subscriptionId
-                    )
-
-                } else {
-
-                    Log.w(
-                        TAG,
-                        "Çözümlenen SIM aktif aboneliklerde bulunamadı."
-                    )
-
-                    null
-                }
-
-            } else {
-
-                // Çağrı SIM'i belirlenemediyse bütün SIM'leri kontrol et.
-                val countries = subscriptions.map { info ->
-
-                    SimCountryResolver.getCountryIso(
-                        applicationContext,
-                        info.subscriptionId
-                    )
-                }
-
-                // Bir SIM'in bile ülke bilgisi eksikse eşleştirme yapma.
-                if (
-                    subscriptions.isEmpty() ||
-                    countries.any { it.isNullOrBlank() }
-                ) {
-
-                    null
-
-                } else {
-
-                    CallSubscriptionResolver.resolveCommonCountry(
-                        countries.filterNotNull()
-                    )
-                }
+                info.subscriptionId to simCountries
+                    .firstOrNull { it.first == info.subscriptionId }
+                    ?.second
             }
+
+        // Ülke seçimini bağımsız resolver sınıfına devret.
+        val countryForMatching =
+            CallCountryMatchingResolver.resolveCountryForMatching(
+                resolvedSubscriptionId = resolvedSubscriptionId,
+                activeSubscriptionIds = subscriptions.map {
+                    it.subscriptionId
+                },
+                countryBySubscriptionId = countryBySubscriptionId
+            )
+
 
         Log.d(
             TAG,
@@ -257,6 +228,22 @@ serviceScope.launch {
                 countryForMatching ?: "GÜVENİLİR DEĞİL"
             }"
         )
+
+        // Gelen aramanın hangi SIM üzerinden yapıldığını logla.
+val selectedSubscription =
+    resolvedSubscriptionId?.let { id ->
+        subscriptions.firstOrNull {
+            it.subscriptionId == id
+        }
+    }
+
+Log.d(
+    TAG,
+    "GELEN ARAMA SIM: " +
+        "Slot=${selectedSubscription?.simSlotIndex ?: "BELİRLENEMEDİ"}, " +
+        "SubscriptionId=${resolvedSubscriptionId ?: "BELİRLENEMEDİ"}, " +
+        "CountryISO=${countryForMatching ?: "BİLİNMİYOR"}"
+)
 
         // 3. Aktif kuralları veritabanından oku.
         val dao = AppDatabase

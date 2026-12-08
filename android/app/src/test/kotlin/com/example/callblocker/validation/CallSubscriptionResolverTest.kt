@@ -9,47 +9,50 @@ class CallSubscriptionResolverTest {
 
     @Test
     fun sameCountrySimsReturnCommonCountry() {
-        val result = CallSubscriptionResolver.resolveCommonCountry(
-            listOf("TR", "TR")
+        assertEquals(
+            "TR",
+            CallSubscriptionResolver.resolveCommonCountry(
+                listOf("TR", "TR")
+            )
         )
-
-        assertEquals("TR", result)
     }
 
     @Test
     fun differentCountrySimsReturnNull() {
-        val result = CallSubscriptionResolver.resolveCommonCountry(
-            listOf("TR", "DE")
+        assertNull(
+            CallSubscriptionResolver.resolveCommonCountry(
+                listOf("TR", "DE")
+            )
         )
-
-        assertNull(result)
     }
 
     @Test
     fun singleSimReturnsItsCountry() {
-        val result = CallSubscriptionResolver.resolveCommonCountry(
-            listOf("DE")
+        assertEquals(
+            "DE",
+            CallSubscriptionResolver.resolveCommonCountry(
+                listOf("DE")
+            )
         )
-
-        assertEquals("DE", result)
     }
 
     @Test
     fun emptyListReturnsNull() {
-        val result = CallSubscriptionResolver.resolveCommonCountry(
-            emptyList()
+        assertNull(
+            CallSubscriptionResolver.resolveCommonCountry(
+                emptyList()
+            )
         )
-
-        assertNull(result)
     }
 
     @Test
     fun duplicateCountriesAreNormalized() {
-        val result = CallSubscriptionResolver.resolveCommonCountry(
-            listOf("tr", "TR", " tr ")
+        assertEquals(
+            "TR",
+            CallSubscriptionResolver.resolveCommonCountry(
+                listOf("tr", "TR", " tr ")
+            )
         )
-
-        assertEquals("TR", result)
     }
 
     @Test
@@ -63,47 +66,48 @@ fun blankCountriesReturnNull() {
 
     @Test
     fun allBlankCountriesReturnNull() {
-        val result = CallSubscriptionResolver.resolveCommonCountry(
-            listOf("", " ", "")
+        assertNull(
+            CallSubscriptionResolver.resolveCommonCountry(
+                listOf("", " ", "")
+            )
         )
-
-        assertNull(result)
     }
 
     @Test
-fun turkishAndGermanSimsReturnNull() {
-    assertNull(
-        CallSubscriptionResolver.resolveCommonCountry(
-            listOf("TR", "DE")
+    fun reversedDifferentCountriesReturnNull() {
+        assertNull(
+            CallSubscriptionResolver.resolveCommonCountry(
+                listOf("DE", "TR")
+            )
         )
-    )
-}
+    }
 
-@Test
-fun germanAndUkSimsReturnNull() {
-    assertNull(
-        CallSubscriptionResolver.resolveCommonCountry(
-            listOf("DE", "GB")
+    @Test
+    fun multipleDifferentCountriesReturnNull() {
+        assertNull(
+            CallSubscriptionResolver.resolveCommonCountry(
+                listOf("TR", "DE", "GB")
+            )
         )
-    )
-}
+    }
 
-@Test
-fun countriesWithDifferentLetterCasesReturnCommonCountry() {
-    assertEquals(
-        "TR",
-        CallSubscriptionResolver.resolveCommonCountry(
-            listOf("tr", "TR", "Tr")
+    @Test
+    fun lowercaseGermanCountryReturnsUppercase() {
+        assertEquals(
+            "DE",
+            CallSubscriptionResolver.resolveCommonCountry(
+                listOf("de", "DE")
+            )
         )
-    )
-}
+    }
 
-@Test
-fun missingCountryInformationReturnsNull() {
-    assertNull(
-        CallSubscriptionResolver.resolveCommonCountry(
-            listOf("TR", null ?: "")
+    @Test
+    fun whitespaceCountriesAreNormalized() {
+        assertEquals(
+            "TR",
+            CallSubscriptionResolver.resolveCommonCountry(
+                listOf(" TR ", "tr")
+            )
         )
-    )
-}
+    }
 }
