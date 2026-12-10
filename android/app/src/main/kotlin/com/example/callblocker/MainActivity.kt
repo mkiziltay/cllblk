@@ -5,6 +5,7 @@ import android.Manifest
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.telephony.SubscriptionManager
@@ -12,7 +13,9 @@ import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.callblocker.database.AppDatabase
+import com.example.callblocker.database.BackupJsonManager
 import com.example.callblocker.database.BlockingRule
+import com.example.callblocker.database.DatabaseBackupManager
 import com.example.callblocker.validation.RuleValidator
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -43,6 +46,19 @@ class MainActivity : FlutterActivity() {
     private var pendingRoleResult: MethodChannel.Result? = null
     private var pendingContactsResult: MethodChannel.Result? = null
     private var pendingPhoneStateResult: MethodChannel.Result? = null
+    private val REQUEST_CREATE_BACKUP = 3001
+    private val REQUEST_OPEN_BACKUP = 3002
+
+    private var pendingBackupResult: MethodChannel.Result? = null
+    private var pendingRestoreResult: MethodChannel.Result? = null
+
+    private var pendingBackupIncludeBlockedCalls = false
+
+    private val backupManager by lazy {
+        DatabaseBackupManager(
+            AppDatabase.getDatabase(applicationContext),
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -210,6 +226,12 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
+        val database =
+            AppDatabase.getDatabase(applicationContext)
+
+        val backupManager =
+            DatabaseBackupManager(database)
+
         val dao =
             AppDatabase
                 .getDatabase(applicationContext)
@@ -260,6 +282,21 @@ class MainActivity : FlutterActivity() {
                     requestPhoneStatePermission(result)
                     return@setMethodCallHandler
                 }
+
+                "createBackupDocument" -> {
+                    val args = call.arguments as? Map<*, *>
+
+                    val includeBlockedCalls =
+                        args?.get("includeBlockedCalls") as? Boolean ?: false
+
+                    requestBackupFile(result, includeBlockedCalls)
+                    return@setMethodCallHandler
+                }
+
+                "openBackupDocument" -> {
+                    requestRestoreFile(result)
+                    return@setMethodCallHandler
+                }
             }
 
             activityScope.launch {
@@ -267,6 +304,7 @@ class MainActivity : FlutterActivity() {
                     val response =
                         withContext(Dispatchers.IO) {
                             when (call.method) {
+
                                 "addRule" -> {
                                     val args =
                                         call.arguments as? Map<*, *>
@@ -657,13 +695,107 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        if (requestCode == REQUEST_CALL_SCREENING_ROLE) {
-            val granted = isCallScreeningRoleHeld()
+        when (requestCode) {
+            REQUEST_CALL_SCREENING_ROLE -> {
+                val granted = isCallScreeningRoleHeld()
 
-            pendingRoleResult?.success(granted)
-            pendingRoleResult = null
+                pendingRoleResult?.success(granted)
+                pendingRoleResult = null
 
-            Log.d(TAG, "Arama filtreleme rolü aktif: $granted")
+                Log.d(TAG, "Arama filtreleme rolü aktif: $granted")
+            }
+
+            REQUEST_CREATE_BACKUP -> {
+                val uri =
+                    if (resultCode == RESULT_OK) {
+                        data?.data
+                    } else {
+                        null
+                    }
+
+                if (uri == null) {
+                    pendingBackupResult?.success(false)
+                    pendingBackupResult = null
+                    return
+                }
+
+                val includeHistory = pendingBackupIncludeBlockedCalls
+
+                activityScope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            val backupData =
+                                backupManager.createSnapshot(includeHistory)
+
+                            val json =
+                                BackupJsonManager.toJson(backupData)
+
+                            contentResolver.openOutputStream(uri, "wt")?.use {
+                                it.write(json.toByteArray(Charsets.UTF_8))
+                            } ?: throw IllegalStateException(
+                                "Yedek dosyası oluşturulamadı.",
+                            )
+                        }
+
+                        pendingBackupResult?.success(true)
+                    } catch (e: Exception) {
+                        pendingBackupResult?.error(
+                            "BACKUP_FAILED",
+                            e.message ?: "Yedekleme başarısız.",
+                            null,
+                        )
+                    } finally {
+                        pendingBackupResult = null
+                    }
+                }
+            }
+
+            REQUEST_OPEN_BACKUP -> {
+                val uri =
+                    if (resultCode == RESULT_OK) {
+                        data?.data
+                    } else {
+                        null
+                    }
+
+                if (uri == null) {
+                    pendingRestoreResult?.success(false)
+                    pendingRestoreResult = null
+                    return
+                }
+
+                activityScope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            val json =
+                                contentResolver
+                                    .openInputStream(uri)
+                                    ?.bufferedReader(Charsets.UTF_8)
+                                    ?.use { it.readText() }
+                                    ?: throw IllegalStateException(
+                                        "Yedek dosyası okunamadı.",
+                                    )
+
+                            // Önce JSON doğrulanır.
+                            val backupData =
+                                BackupJsonManager.fromJson(json)
+
+                            // Ancak doğrulama başarılıysa veritabanı değiştirilir.
+                            backupManager.restoreSnapshot(backupData)
+                        }
+
+                        pendingRestoreResult?.success(true)
+                    } catch (e: Exception) {
+                        pendingRestoreResult?.error(
+                            "RESTORE_FAILED",
+                            e.message ?: "Geri yükleme başarısız.",
+                            null,
+                        )
+                    } finally {
+                        pendingRestoreResult = null
+                    }
+                }
+            }
         }
     }
 
@@ -687,6 +819,21 @@ class MainActivity : FlutterActivity() {
             null,
         )
 
+        pendingBackupResult?.error(
+            "ACTIVITY_DESTROYED",
+            "Yedekleme işlemi tamamlanmadan etkinlik kapatıldı.",
+            null,
+        )
+
+        pendingRestoreResult?.error(
+            "ACTIVITY_DESTROYED",
+            "Geri yükleme işlemi tamamlanmadan etkinlik kapatıldı.",
+            null,
+        )
+
+        pendingBackupResult = null
+        pendingRestoreResult = null
+
         pendingPhoneStateResult = null
         pendingRoleResult = null
         pendingContactsResult = null
@@ -694,6 +841,76 @@ class MainActivity : FlutterActivity() {
         activityScope.cancel()
 
         super.onDestroy()
+    }
+
+    private fun requestBackupFile(
+        result: MethodChannel.Result,
+        includeBlockedCalls: Boolean,
+    ) {
+        if (pendingBackupResult != null || pendingRestoreResult != null) {
+            result.error(
+                "REQUEST_IN_PROGRESS",
+                "Başka bir dosya işlemi devam ediyor.",
+                null,
+            )
+            return
+        }
+
+        pendingBackupResult = result
+        pendingBackupIncludeBlockedCalls = includeBlockedCalls
+
+        try {
+            val intent =
+                Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/json"
+                    putExtra(
+                        Intent.EXTRA_TITLE,
+                        "callblocker_backup.json",
+                    )
+                }
+
+            startActivityForResult(intent, REQUEST_CREATE_BACKUP)
+        } catch (e: Exception) {
+            pendingBackupResult = null
+
+            result.error(
+                "BACKUP_FILE_ERROR",
+                e.message ?: "Dosya oluşturma ekranı açılamadı.",
+                null,
+            )
+        }
+    }
+
+    private fun requestRestoreFile(result: MethodChannel.Result) {
+        if (pendingBackupResult != null || pendingRestoreResult != null) {
+            result.error(
+                "REQUEST_IN_PROGRESS",
+                "Başka bir dosya işlemi devam ediyor.",
+                null,
+            )
+            return
+        }
+
+        pendingRestoreResult = result
+
+        try {
+            val intent =
+                Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/json"
+                }
+
+            startActivityForResult(intent, REQUEST_OPEN_BACKUP)
+        } catch (e: Exception) {
+            pendingRestoreResult = null
+
+            result.error(
+                "RESTORE_FILE_ERROR",
+                e.message ?: "Dosya seçme ekranı açılamadı.",
+                null,
+            )
+        }
     }
 
     // Room nesnesini Flutter'a aktarılabilir Map'e dönüştür

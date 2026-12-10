@@ -12,11 +12,20 @@ interface BlockedCallDao {
     @Insert
     suspend fun insert(call: BlockedCall): Long
 
+    @Insert
+    suspend fun insertAll(calls: List<BlockedCall>): List<Long>
+
     @Query("""
         SELECT * FROM blocked_calls
         ORDER BY callTimestamp DESC
     """)
     fun getAllBlockedCalls(): Flow<List<BlockedCall>>
+
+    @Query("""
+        SELECT * FROM blocked_calls
+        ORDER BY callTimestamp DESC
+    """)
+    suspend fun getAllBlockedCallsOnce(): List<BlockedCall>
 
     @Query("""
         SELECT COUNT(*) FROM blocked_calls

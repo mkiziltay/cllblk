@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 
 class CallBlockerService {
@@ -94,7 +96,6 @@ class CallBlockerService {
     return result ?? 0;
   }
 
-  
   // Engellenen bütün aramaları getir
   static Future<List<Map<String, dynamic>>> getBlockedCalls() async {
     final result = await _channel.invokeMethod<List<dynamic>>(
@@ -110,21 +111,17 @@ class CallBlockerService {
         .toList();
   }
 
-  
   // İzin verilen numara ekle
   static Future<int> addAllowedNumber({
     required String countryCode,
     required String numberPattern,
     String description = '',
   }) async {
-    final result = await _channel.invokeMethod<int>(
-      'addAllowedNumber',
-      {
-        'countryCode': countryCode,
-        'numberPattern': numberPattern,
-        'description': description,
-      },
-    );
+    final result = await _channel.invokeMethod<int>('addAllowedNumber', {
+      'countryCode': countryCode,
+      'numberPattern': numberPattern,
+      'description': description,
+    });
 
     if (result == null) {
       throw Exception('Kayıt ID değeri alınamadı.');
@@ -150,9 +147,7 @@ class CallBlockerService {
 
   // İzin verilen tek numarayı sil
   static Future<void> deleteAllowedNumber(int id) async {
-    await _channel.invokeMethod('deleteAllowedNumber', {
-      'id': id,
-    });
+    await _channel.invokeMethod('deleteAllowedNumber', {'id': id});
   }
 
   // Bütün izin verilen numaraları sil
@@ -160,12 +155,9 @@ class CallBlockerService {
     await _channel.invokeMethod('deleteAllAllowedNumbers');
   }
 
-
   // Tek bir engellenen arama kaydını sil
   static Future<void> deleteBlockedCall(int id) async {
-    await _channel.invokeMethod('deleteBlockedCall', {
-      'id': id,
-    });
+    await _channel.invokeMethod('deleteBlockedCall', {'id': id});
   }
 
   // Bütün engellenen arama geçmişini sil
@@ -173,12 +165,9 @@ class CallBlockerService {
     await _channel.invokeMethod('deleteAllBlockedCalls');
   }
 
-
   // Android arama filtreleme rolü verilmiş mi?
   static Future<bool> isCallScreeningRoleHeld() async {
-    final result = await _channel.invokeMethod<bool>(
-      'isCallScreeningRoleHeld',
-    );
+    final result = await _channel.invokeMethod<bool>('isCallScreeningRoleHeld');
 
     return result ?? false;
   }
@@ -193,28 +182,72 @@ class CallBlockerService {
   }
 
   static Future<bool> hasContactsPermission() async {
-  final result = await _channel.invokeMethod<bool>(
-    'hasContactsPermission',
-  );
+    final result = await _channel.invokeMethod<bool>('hasContactsPermission');
 
-  return result ?? false;
-}
+    return result ?? false;
+  }
 
-static Future<void> requestContactsPermission() async {
-  await _channel.invokeMethod('requestContactsPermission');
-}
+  static Future<void> requestContactsPermission() async {
+    await _channel.invokeMethod('requestContactsPermission');
+  }
 
-static Future<bool> hasPhoneStatePermission() async {
-  final result = await _channel.invokeMethod<bool>(
-    'hasPhoneStatePermission',
-  );
+  static Future<bool> hasPhoneStatePermission() async {
+    final result = await _channel.invokeMethod<bool>('hasPhoneStatePermission');
 
-  return result ?? false;
-}
+    return result ?? false;
+  }
 
-static Future<void> requestPhoneStatePermission() async {
-  await _channel.invokeMethod('requestPhoneStatePermission');
-}
+  static Future<void> requestPhoneStatePermission() async {
+    await _channel.invokeMethod('requestPhoneStatePermission');
+  }
 
+  // Android dosya seçme ekranını aç
+  static Future<String?> openBackupDocument() async {
+    return await _channel.invokeMethod<String>('openBackupDocument');
+  }
 
+  // Veritabanı yedeğini JSON olarak oluştur.
+  static Future<Map<String, dynamic>> createBackupData({
+    bool includeBlockedCalls = true,
+  }) async {
+    final rules = await getRules();
+    final allowedNumbers = await getAllowedNumbers();
+
+    final blockedCalls = includeBlockedCalls
+        ? await getBlockedCalls()
+        : <Map<String, dynamic>>[];
+
+    return {
+      'formatVersion': 1,
+      'appName': 'CallBlocker',
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+      'includeBlockedCalls': includeBlockedCalls,
+      'blockingRules': rules,
+      'allowedNumbers': allowedNumbers,
+      'blockedCalls': blockedCalls,
+    };
+  }
+
+  // JSON verisini metne dönüştür.
+  static String encodeBackup(Map<String, dynamic> data) {
+    return const JsonEncoder.withIndent('  ').convert(data);
+  }
+
+  // Android tarafında yedek oluşturur.
+  static Future<bool> createBackupDocument({
+    required bool includeBlockedCalls,
+  }) async {
+    final result = await _channel.invokeMethod<bool>('createBackupDocument', {
+      'includeBlockedCalls': includeBlockedCalls,
+    });
+
+    return result ?? false;
+  }
+
+  // Android tarafında yedek dosyasını seçer ve geri yükler.
+  static Future<bool> restoreBackupDocument() async {
+    final result = await _channel.invokeMethod<bool>('openBackupDocument');
+
+    return result ?? false;
+  }
 }
