@@ -1,26 +1,22 @@
 
 package com.example.callblocker
 
+import android.Manifest
 import android.app.role.RoleManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
-import android.content.pm.PackageManager
 import android.telephony.SubscriptionManager
-import android.Manifest
-
+import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-
 import com.example.callblocker.database.AppDatabase
 import com.example.callblocker.database.BlockingRule
 import com.example.callblocker.validation.RuleValidator
-
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,17 +26,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : FlutterActivity() {
-
     companion object {
-    private const val REQUEST_CONTACTS_PERMISSION = 1001
-    private const val REQUEST_PHONE_STATE_PERMISSION = 1002
+        private const val REQUEST_CONTACTS_PERMISSION = 1001
+        private const val REQUEST_PHONE_STATE_PERMISSION = 1002
 
-    private const val CHANNEL = "com.example.callblocker/database"
-    private const val REQUEST_CALL_SCREENING_ROLE = 2001
+        private const val CHANNEL = "com.example.callblocker/database"
+        private const val REQUEST_CALL_SCREENING_ROLE = 2001
 
-    private const val TAG = "CallBlockerRole"
-    private const val SIM_TAG = "SIM_DIAGNOSTIC"
-}
+        private const val TAG = "CallBlockerRole"
+        private const val SIM_TAG = "SIM_DIAGNOSTIC"
+    }
 
     private val activityScope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -61,7 +56,6 @@ class MainActivity : FlutterActivity() {
 
     // SIM abonelik teşhisi
     private fun diagnoseSubscriptions() {
-
         Log.d(SIM_TAG, "========== ABONELİK TEŞHİS ==========")
 
         Log.d(
@@ -69,9 +63,9 @@ class MainActivity : FlutterActivity() {
             "READ_PHONE_STATE: ${
                 ContextCompat.checkSelfPermission(
                     this,
-                    Manifest.permission.READ_PHONE_STATE
+                    Manifest.permission.READ_PHONE_STATE,
                 ) == PackageManager.PERMISSION_GRANTED
-            }"
+            }",
         )
 
         Log.d(
@@ -79,9 +73,9 @@ class MainActivity : FlutterActivity() {
             "READ_CONTACTS: ${
                 ContextCompat.checkSelfPermission(
                     this,
-                    Manifest.permission.READ_CONTACTS
+                    Manifest.permission.READ_CONTACTS,
                 ) == PackageManager.PERMISSION_GRANTED
-            }"
+            }",
         )
 
         val subscriptionManager =
@@ -98,7 +92,7 @@ class MainActivity : FlutterActivity() {
 
             Log.d(
                 SIM_TAG,
-                "Aktif SIM sayısı: ${subscriptions?.size ?: 0}"
+                "Aktif SIM sayısı: ${subscriptions?.size ?: 0}",
             )
 
             subscriptions?.forEach { info ->
@@ -107,7 +101,6 @@ class MainActivity : FlutterActivity() {
                 Log.d(SIM_TAG, "Operatör: ${info.carrierName}")
                 Log.d(SIM_TAG, "Ülke: ${info.countryIso}")
             }
-
         } catch (e: Exception) {
             Log.e(SIM_TAG, "Abonelik bilgisi okunamadı", e)
         }
@@ -116,18 +109,14 @@ class MainActivity : FlutterActivity() {
     }
 
     // Kişiler izni kontrolü
-    private fun hasContactsPermission(): Boolean {
-        return ContextCompat.checkSelfPermission(
+    private fun hasContactsPermission(): Boolean =
+        ContextCompat.checkSelfPermission(
             this,
-            Manifest.permission.READ_CONTACTS
+            Manifest.permission.READ_CONTACTS,
         ) == PackageManager.PERMISSION_GRANTED
-    }
 
     // Kişiler iznini isteme
-    private fun requestContactsPermission(
-        result: MethodChannel.Result
-    ) {
-
+    private fun requestContactsPermission(result: MethodChannel.Result) {
         if (hasContactsPermission()) {
             result.success(true)
             return
@@ -137,7 +126,7 @@ class MainActivity : FlutterActivity() {
             result.error(
                 "REQUEST_IN_PROGRESS",
                 "Kişiler izni isteği zaten devam ediyor.",
-                null
+                null,
             )
             return
         }
@@ -147,101 +136,101 @@ class MainActivity : FlutterActivity() {
         ActivityCompat.requestPermissions(
             this,
             arrayOf(Manifest.permission.READ_CONTACTS),
-            REQUEST_CONTACTS_PERMISSION
+            REQUEST_CONTACTS_PERMISSION,
         )
     }
 
     // Kişiler izni sonucunu Flutter'a bildir
     override fun onRequestPermissionsResult(
-    requestCode: Int,
-    permissions: Array<out String>,
-    grantResults: IntArray
-) {
-    super.onRequestPermissionsResult(
-        requestCode,
-        permissions,
-        grantResults
-    )
-
-    when (requestCode) {
-
-        REQUEST_CONTACTS_PERMISSION -> {
-
-            val granted = hasContactsPermission()
-
-            Log.d(TAG, "READ_CONTACTS: $granted")
-
-            pendingContactsResult?.success(granted)
-            pendingContactsResult = null
-
-            diagnoseSubscriptions()
-        }
-
-        REQUEST_PHONE_STATE_PERMISSION -> {
-
-            val granted = hasPhoneStatePermission()
-
-            Log.d(TAG, "READ_PHONE_STATE: $granted")
-
-            pendingPhoneStateResult?.success(granted)
-            pendingPhoneStateResult = null
-
-            diagnoseSubscriptions()
-        }
-    }
-}
-
-    private fun hasPhoneStatePermission(): Boolean {
-    return ContextCompat.checkSelfPermission(
-        this,
-        android.Manifest.permission.READ_PHONE_STATE
-    ) == PackageManager.PERMISSION_GRANTED
-}
-
-private fun requestPhoneStatePermission(
-    result: MethodChannel.Result
-) {
-    if (hasPhoneStatePermission()) {
-        result.success(true)
-        return
-    }
-
-    if (pendingPhoneStateResult != null) {
-        result.error(
-            "REQUEST_IN_PROGRESS",
-            "Telefon izni isteği zaten devam ediyor.",
-            null
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(
+            requestCode,
+            permissions,
+            grantResults,
         )
-        return
+
+        when (requestCode) {
+            REQUEST_CONTACTS_PERMISSION -> {
+                val granted = hasContactsPermission()
+
+                Log.d(TAG, "READ_CONTACTS: $granted")
+
+                pendingContactsResult?.success(granted)
+                pendingContactsResult = null
+
+                diagnoseSubscriptions()
+            }
+
+            REQUEST_PHONE_STATE_PERMISSION -> {
+                val granted = hasPhoneStatePermission()
+
+                Log.d(TAG, "READ_PHONE_STATE: $granted")
+
+                pendingPhoneStateResult?.success(granted)
+                pendingPhoneStateResult = null
+
+                diagnoseSubscriptions()
+            }
+        }
     }
 
-    pendingPhoneStateResult = result
+    private fun hasPhoneStatePermission(): Boolean =
+        ContextCompat.checkSelfPermission(
+            this,
+            android.Manifest.permission.READ_PHONE_STATE,
+        ) == PackageManager.PERMISSION_GRANTED
 
-    ActivityCompat.requestPermissions(
-        this,
-        arrayOf(Manifest.permission.READ_PHONE_STATE),
-        REQUEST_PHONE_STATE_PERMISSION
-    )
-}
+    private fun requestPhoneStatePermission(result: MethodChannel.Result) {
+        if (hasPhoneStatePermission()) {
+            result.success(true)
+            return
+        }
+
+        if (pendingPhoneStateResult != null) {
+            result.error(
+                "REQUEST_IN_PROGRESS",
+                "Telefon izni isteği zaten devam ediyor.",
+                null,
+            )
+            return
+        }
+
+        pendingPhoneStateResult = result
+
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(Manifest.permission.READ_PHONE_STATE),
+            REQUEST_PHONE_STATE_PERMISSION,
+        )
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        val dao = AppDatabase
-            .getDatabase(applicationContext)
-            .blockingRuleDao()
+        val dao =
+            AppDatabase
+                .getDatabase(applicationContext)
+                .blockingRuleDao()
 
-        val blockedCallDao = AppDatabase
-    .getDatabase(applicationContext)
-    .blockedCallDao()
+        val blockedCallDao =
+            AppDatabase
+                .getDatabase(applicationContext)
+                .blockedCallDao()
+
+        val allowedNumberDao =
+            AppDatabase
+                .getDatabase(applicationContext)
+                .allowedNumberDao()
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            CHANNEL
+            CHANNEL,
         ).setMethodCallHandler { call, result ->
 
             when (call.method) {
-
                 "isCallScreeningRoleHeld" -> {
                     result.success(isCallScreeningRoleHeld())
                     return@setMethodCallHandler
@@ -263,221 +252,324 @@ private fun requestPhoneStatePermission(
                 }
 
                 "hasPhoneStatePermission" -> {
-    result.success(hasPhoneStatePermission())
-    return@setMethodCallHandler
-}
+                    result.success(hasPhoneStatePermission())
+                    return@setMethodCallHandler
+                }
 
-"requestPhoneStatePermission" -> {
-    requestPhoneStatePermission(result)
-    return@setMethodCallHandler
-}
+                "requestPhoneStatePermission" -> {
+                    requestPhoneStatePermission(result)
+                    return@setMethodCallHandler
+                }
             }
 
             activityScope.launch {
                 try {
-                    val response = withContext(Dispatchers.IO) {
+                    val response =
+                        withContext(Dispatchers.IO) {
+                            when (call.method) {
+                                "addRule" -> {
+                                    val args =
+                                        call.arguments as? Map<*, *>
+                                            ?: throw IllegalArgumentException("Geçersiz parametreler")
 
-                        when (call.method) {
+                                    val countryCode =
+                                        args["countryCode"] as? String
+                                            ?: throw IllegalArgumentException("Ülke kodu gerekli")
 
-                            "addRule" -> {
-                                val args = call.arguments as? Map<*, *>
-                                    ?: throw IllegalArgumentException("Geçersiz parametreler")
+                                    val numberPattern =
+                                        args["numberPattern"] as? String
+                                            ?: throw IllegalArgumentException("Numara şablonu gerekli")
 
-                                val countryCode = args["countryCode"] as? String
-                                    ?: throw IllegalArgumentException("Ülke kodu gerekli")
+                                    val description = args["description"] as? String ?: ""
+                                    val isActive = args["isActive"] as? Boolean ?: true
 
-                                val numberPattern = args["numberPattern"] as? String
-                                    ?: throw IllegalArgumentException("Numara şablonu gerekli")
+                                    val validationError =
+                                        RuleValidator.validate(
+                                            countryCode,
+                                            numberPattern,
+                                        )
 
-                                val description = args["description"] as? String ?: ""
-                                val isActive = args["isActive"] as? Boolean ?: true
-
-                                val validationError = RuleValidator.validate(
-                                    countryCode,
-                                    numberPattern
-                                )
-
-                                if (validationError != null) {
-                                    throw IllegalArgumentException(validationError)
-                                }
-
-                                if (dao.findDuplicate(countryCode, numberPattern) > 0) {
-                                    throw IllegalArgumentException(
-                                        "Bu engelleme kuralı zaten kayıtlı."
-                                    )
-                                }
-
-                                dao.insert(
-                                    BlockingRule(
-                                        countryCode = countryCode,
-                                        numberPattern = numberPattern,
-                                        description = description,
-                                        isActive = isActive
-                                    )
-                                )
-                            }
-
-                            "getRules" -> {
-                                dao.getAllRules().first().map {
-                                    it.toMap()
-                                }
-                            }
-
-                            "updateRule" -> {
-                                val args = call.arguments as? Map<*, *>
-                                    ?: throw IllegalArgumentException("Geçersiz parametreler")
-
-                                val id = (args["id"] as? Number)?.toLong()
-                                    ?: throw IllegalArgumentException("ID gerekli")
-
-                                val countryCode = args["countryCode"] as? String
-                                    ?: throw IllegalArgumentException("Ülke kodu gerekli")
-
-                                val numberPattern = args["numberPattern"] as? String
-                                    ?: throw IllegalArgumentException("Numara şablonu gerekli")
-
-                                val description = args["description"] as? String ?: ""
-                                val isActive = args["isActive"] as? Boolean ?: true
-
-                                val validationError = RuleValidator.validate(
-                                    countryCode,
-                                    numberPattern
-                                )
-
-                                if (validationError != null) {
-                                    throw IllegalArgumentException(validationError)
-                                }
-
-                                if (dao.findDuplicate(countryCode, numberPattern, id) > 0) {
-                                    throw IllegalArgumentException(
-                                        "Bu engelleme kuralı zaten kayıtlı."
-                                    )
-                                }
-
-                                val oldRule = dao.getRuleById(id)
-                                    ?: throw IllegalArgumentException("Kural bulunamadı.")
-
-                                dao.update(
-                                    BlockingRule(
-                                        id = id,
-                                        countryCode = countryCode,
-                                        numberPattern = numberPattern,
-                                        description = description,
-                                        isActive = isActive,
-                                        createdAt = oldRule.createdAt
-                                    )
-                                )
-
-                                true
-                            }
-
-                            "deleteRule" -> {
-                                val args = call.arguments as? Map<*, *>
-                                    ?: throw IllegalArgumentException("Geçersiz parametreler")
-
-                                val id = (args["id"] as? Number)?.toLong()
-                                    ?: throw IllegalArgumentException("ID gerekli")
-
-                                dao.deleteById(id)
-                                true
-                            }
-
-                            "setRuleActive" -> {
-                                val args = call.arguments as? Map<*, *>
-                                    ?: throw IllegalArgumentException("Geçersiz parametreler")
-
-                                val id = (args["id"] as? Number)?.toLong()
-                                    ?: throw IllegalArgumentException("ID gerekli")
-
-                                val isActive = args["isActive"] as? Boolean
-                                    ?: throw IllegalArgumentException("Durum gerekli")
-
-                                dao.setRuleActive(id, isActive)
-                                true
-                            }
-
-                            "setRulesActive" -> {
-                                val args = call.arguments as? Map<*, *>
-                                    ?: throw IllegalArgumentException("Geçersiz parametreler")
-
-                                val ruleIds = (args["ruleIds"] as? List<*>)
-                                    ?.map {
-                                        (it as? Number)?.toLong()
-                                            ?: throw IllegalArgumentException("Geçersiz kural ID")
+                                    if (validationError != null) {
+                                        throw IllegalArgumentException(validationError)
                                     }
-                                    ?: throw IllegalArgumentException("Kural ID listesi gerekli")
 
-                                val isActive = args["isActive"] as? Boolean
-                                    ?: throw IllegalArgumentException("Durum gerekli")
-
-                                if (ruleIds.isEmpty()) {
-                                    throw IllegalArgumentException("En az bir kural seçilmelidir.")
-                                }
-
-                                dao.setRulesActive(ruleIds, isActive)
-                            }
-
-                            "deleteRules" -> {
-                                val args = call.arguments as? Map<*, *>
-                                    ?: throw IllegalArgumentException("Geçersiz parametreler")
-
-                                val ruleIds = (args["ruleIds"] as? List<*>)
-                                    ?.map {
-                                        (it as? Number)?.toLong()
-                                            ?: throw IllegalArgumentException("Geçersiz kural ID")
+                                    if (dao.findDuplicate(countryCode, numberPattern) > 0) {
+                                        throw IllegalArgumentException(
+                                            "Bu engelleme kuralı zaten kayıtlı.",
+                                        )
                                     }
-                                    ?: throw IllegalArgumentException("Kural ID listesi gerekli")
 
-                                if (ruleIds.isEmpty()) {
-                                    throw IllegalArgumentException("En az bir kural seçilmelidir.")
+                                    dao.insert(
+                                        BlockingRule(
+                                            countryCode = countryCode,
+                                            numberPattern = numberPattern,
+                                            description = description,
+                                            isActive = isActive,
+                                        ),
+                                    )
                                 }
 
-                                dao.deleteRules(ruleIds)
+                                "getRules" -> {
+                                    dao.getAllRules().first().map {
+                                        it.toMap()
+                                    }
+                                }
+
+                                "updateRule" -> {
+                                    val args =
+                                        call.arguments as? Map<*, *>
+                                            ?: throw IllegalArgumentException("Geçersiz parametreler")
+
+                                    val id =
+                                        (args["id"] as? Number)?.toLong()
+                                            ?: throw IllegalArgumentException("ID gerekli")
+
+                                    val countryCode =
+                                        args["countryCode"] as? String
+                                            ?: throw IllegalArgumentException("Ülke kodu gerekli")
+
+                                    val numberPattern =
+                                        args["numberPattern"] as? String
+                                            ?: throw IllegalArgumentException("Numara şablonu gerekli")
+
+                                    val description = args["description"] as? String ?: ""
+                                    val isActive = args["isActive"] as? Boolean ?: true
+
+                                    val validationError =
+                                        RuleValidator.validate(
+                                            countryCode,
+                                            numberPattern,
+                                        )
+
+                                    if (validationError != null) {
+                                        throw IllegalArgumentException(validationError)
+                                    }
+
+                                    if (dao.findDuplicate(countryCode, numberPattern, id) > 0) {
+                                        throw IllegalArgumentException(
+                                            "Bu engelleme kuralı zaten kayıtlı.",
+                                        )
+                                    }
+
+                                    val oldRule =
+                                        dao.getRuleById(id)
+                                            ?: throw IllegalArgumentException("Kural bulunamadı.")
+
+                                    dao.update(
+                                        BlockingRule(
+                                            id = id,
+                                            countryCode = countryCode,
+                                            numberPattern = numberPattern,
+                                            description = description,
+                                            isActive = isActive,
+                                            createdAt = oldRule.createdAt,
+                                        ),
+                                    )
+
+                                    true
+                                }
+
+                                "deleteRule" -> {
+                                    val args =
+                                        call.arguments as? Map<*, *>
+                                            ?: throw IllegalArgumentException("Geçersiz parametreler")
+
+                                    val id =
+                                        (args["id"] as? Number)?.toLong()
+                                            ?: throw IllegalArgumentException("ID gerekli")
+
+                                    dao.deleteById(id)
+                                    true
+                                }
+
+                                "setRuleActive" -> {
+                                    val args =
+                                        call.arguments as? Map<*, *>
+                                            ?: throw IllegalArgumentException("Geçersiz parametreler")
+
+                                    val id =
+                                        (args["id"] as? Number)?.toLong()
+                                            ?: throw IllegalArgumentException("ID gerekli")
+
+                                    val isActive =
+                                        args["isActive"] as? Boolean
+                                            ?: throw IllegalArgumentException("Durum gerekli")
+
+                                    dao.setRuleActive(id, isActive)
+                                    true
+                                }
+
+                                "setRulesActive" -> {
+                                    val args =
+                                        call.arguments as? Map<*, *>
+                                            ?: throw IllegalArgumentException("Geçersiz parametreler")
+
+                                    val ruleIds =
+                                        (args["ruleIds"] as? List<*>)
+                                            ?.map {
+                                                (it as? Number)?.toLong()
+                                                    ?: throw IllegalArgumentException("Geçersiz kural ID")
+                                            }
+                                            ?: throw IllegalArgumentException("Kural ID listesi gerekli")
+
+                                    val isActive =
+                                        args["isActive"] as? Boolean
+                                            ?: throw IllegalArgumentException("Durum gerekli")
+
+                                    if (ruleIds.isEmpty()) {
+                                        throw IllegalArgumentException("En az bir kural seçilmelidir.")
+                                    }
+
+                                    dao.setRulesActive(ruleIds, isActive)
+                                }
+
+                                "deleteRules" -> {
+                                    val args =
+                                        call.arguments as? Map<*, *>
+                                            ?: throw IllegalArgumentException("Geçersiz parametreler")
+
+                                    val ruleIds =
+                                        (args["ruleIds"] as? List<*>)
+                                            ?.map {
+                                                (it as? Number)?.toLong()
+                                                    ?: throw IllegalArgumentException("Geçersiz kural ID")
+                                            }
+                                            ?: throw IllegalArgumentException("Kural ID listesi gerekli")
+
+                                    if (ruleIds.isEmpty()) {
+                                        throw IllegalArgumentException("En az bir kural seçilmelidir.")
+                                    }
+
+                                    dao.deleteRules(ruleIds)
+                                }
+
+                                "addAllowedNumber" -> {
+                                    val args =
+                                        call.arguments as? Map<*, *>
+                                            ?: throw IllegalArgumentException("Geçersiz parametreler")
+
+                                    val countryCode =
+                                        args["countryCode"] as? String
+                                            ?: throw IllegalArgumentException("Ülke kodu gerekli")
+
+                                    val numberPattern =
+                                        args["numberPattern"] as? String
+                                            ?: throw IllegalArgumentException("Numara şablonu gerekli")
+
+                                    val description = args["description"] as? String ?: ""
+
+                                    val validationError =
+                                        RuleValidator.validate(
+                                            countryCode,
+                                            numberPattern,
+                                        )
+
+                                    if (validationError != null) {
+                                        throw IllegalArgumentException(validationError)
+                                    }
+
+                                    if (
+                                        allowedNumberDao.findDuplicate(
+                                            countryCode,
+                                            numberPattern,
+                                        ) > 0
+                                    ) {
+                                        throw IllegalArgumentException(
+                                            "Bu izin verilen numara zaten kayıtlı.",
+                                        )
+                                    }
+
+                                    allowedNumberDao.insert(
+                                        com.example.callblocker.database.AllowedNumber(
+                                            countryCode = countryCode,
+                                            numberPattern = numberPattern,
+                                            description = description,
+                                        ),
+                                    )
+                                }
+
+                                "getAllowedNumbers" -> {
+                                    allowedNumberDao
+                                        .getAllAllowedNumbers()
+                                        .first()
+                                        .map { number ->
+                                            mapOf(
+                                                "id" to number.id,
+                                                "countryCode" to number.countryCode,
+                                                "numberPattern" to number.numberPattern,
+                                                "description" to number.description,
+                                                "createdAt" to number.createdAt,
+                                            )
+                                        }
+                                }
+
+                                "deleteAllowedNumber" -> {
+                                    val args =
+                                        call.arguments as? Map<*, *>
+                                            ?: throw IllegalArgumentException("Geçersiz parametreler")
+
+                                    val id =
+                                        (args["id"] as? Number)?.toLong()
+                                            ?: throw IllegalArgumentException("Kayıt ID gerekli")
+
+                                    allowedNumberDao.deleteById(id)
+                                    true
+                                }
+
+                                "deleteAllAllowedNumbers" -> {
+                                    allowedNumberDao.deleteAll()
+                                    true
+                                }
+
+                                "getBlockedCalls" -> {
+                                    blockedCallDao
+                                        .getAllBlockedCalls()
+                                        .first()
+                                        .map { blockedCall ->
+                                            mapOf(
+                                                "id" to blockedCall.id,
+                                                "phoneNumber" to blockedCall.phoneNumber,
+                                                "countryCode" to blockedCall.countryCode,
+                                                "matchedRuleId" to blockedCall.matchedRuleId,
+                                                "matchedRuleDescription" to
+                                                    blockedCall.matchedRuleDescription,
+                                                "callTimestamp" to blockedCall.callTimestamp,
+                                            )
+                                        }
+                                }
+
+                                "deleteBlockedCall" -> {
+                                    val args =
+                                        call.arguments as? Map<*, *>
+                                            ?: throw IllegalArgumentException("Geçersiz parametreler")
+
+                                    val id =
+                                        (args["id"] as? Number)?.toLong()
+                                            ?: throw IllegalArgumentException("Kayıt ID gerekli")
+
+                                    blockedCallDao.deleteById(id)
+                                    true
+                                }
+
+                                "deleteAllBlockedCalls" -> {
+                                    blockedCallDao.deleteAll()
+                                    true
+                                }
+
+                                else -> {
+                                    throw IllegalArgumentException(
+                                        "Desteklenmeyen metot: ${call.method}",
+                                    )
+                                }
                             }
-
-                            "getBlockedCalls" -> {
-    blockedCallDao.getAllBlockedCalls()
-        .first()
-        .map { blockedCall ->
-            mapOf(
-                "id" to blockedCall.id,
-                "phoneNumber" to blockedCall.phoneNumber,
-                "countryCode" to blockedCall.countryCode,
-                "matchedRuleId" to blockedCall.matchedRuleId,
-                "matchedRuleDescription" to
-                    blockedCall.matchedRuleDescription,
-                "callTimestamp" to blockedCall.callTimestamp
-            )
-        }
-}
-        "deleteBlockedCall" -> {
-    val args = call.arguments as? Map<*, *>
-        ?: throw IllegalArgumentException("Geçersiz parametreler")
-
-    val id = (args["id"] as? Number)?.toLong()
-        ?: throw IllegalArgumentException("Kayıt ID gerekli")
-
-    blockedCallDao.deleteById(id)
-    true
-}
-        "deleteAllBlockedCalls" -> {
-    blockedCallDao.deleteAll()
-    true
-}
-
-                            else -> throw IllegalArgumentException(
-                                "Desteklenmeyen metot: ${call.method}"
-                            )
                         }
-                    }
 
                     result.success(response)
-
                 } catch (e: Exception) {
                     result.error(
                         "DATABASE_ERROR",
                         e.message ?: "İşlem başarısız.",
-                        null
+                        null,
                     )
                 }
             }
@@ -490,21 +582,20 @@ private fun requestPhoneStatePermission(
             return false
         }
 
-        val roleManager = getSystemService(RoleManager::class.java)
-            ?: return false
+        val roleManager =
+            getSystemService(RoleManager::class.java)
+                ?: return false
 
         return roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
     }
 
     // Android resmi arama filtreleme rol ekranını aç
-    private fun requestCallScreeningRole(
-        result: MethodChannel.Result
-    ) {
+    private fun requestCallScreeningRole(result: MethodChannel.Result) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             result.error(
                 "UNSUPPORTED_ANDROID_VERSION",
                 "Arama filtreleme rolü Android 10 ve üzeri sürümlerde desteklenir.",
-                null
+                null,
             )
             return
         }
@@ -513,7 +604,7 @@ private fun requestPhoneStatePermission(
             result.error(
                 "REQUEST_IN_PROGRESS",
                 "Bir izin isteği zaten devam ediyor.",
-                null
+                null,
             )
             return
         }
@@ -524,7 +615,7 @@ private fun requestPhoneStatePermission(
             result.error(
                 "ROLE_MANAGER_UNAVAILABLE",
                 "Android rol yöneticisine erişilemedi.",
-                null
+                null,
             )
             return
         }
@@ -535,24 +626,24 @@ private fun requestPhoneStatePermission(
         }
 
         try {
-            val intent = roleManager.createRequestRoleIntent(
-                RoleManager.ROLE_CALL_SCREENING
-            )
+            val intent =
+                roleManager.createRequestRoleIntent(
+                    RoleManager.ROLE_CALL_SCREENING,
+                )
 
             pendingRoleResult = result
 
             startActivityForResult(
                 intent,
-                REQUEST_CALL_SCREENING_ROLE
+                REQUEST_CALL_SCREENING_ROLE,
             )
-
         } catch (e: Exception) {
             pendingRoleResult = null
 
             result.error(
                 "ROLE_REQUEST_FAILED",
                 e.message ?: "Rol isteği başlatılamadı.",
-                null
+                null,
             )
         }
     }
@@ -562,7 +653,7 @@ private fun requestPhoneStatePermission(
     override fun onActivityResult(
         requestCode: Int,
         resultCode: Int,
-        data: Intent?
+        data: Intent?,
     ) {
         super.onActivityResult(requestCode, resultCode, data)
 
@@ -581,15 +672,22 @@ private fun requestPhoneStatePermission(
         pendingRoleResult?.error(
             "ACTIVITY_DESTROYED",
             "İzin isteği tamamlanmadan etkinlik kapatıldı.",
-            null
+            null,
         )
 
         pendingContactsResult?.error(
             "ACTIVITY_DESTROYED",
             "Kişiler izni isteği tamamlanmadan etkinlik kapatıldı.",
-            null
+            null,
         )
 
+        pendingPhoneStateResult?.error(
+            "ACTIVITY_DESTROYED",
+            "Telefon izni isteği tamamlanmadan etkinlik kapatıldı.",
+            null,
+        )
+
+        pendingPhoneStateResult = null
         pendingRoleResult = null
         pendingContactsResult = null
 
@@ -599,14 +697,13 @@ private fun requestPhoneStatePermission(
     }
 
     // Room nesnesini Flutter'a aktarılabilir Map'e dönüştür
-    private fun BlockingRule.toMap(): Map<String, Any> {
-        return mapOf(
+    private fun BlockingRule.toMap(): Map<String, Any> =
+        mapOf(
             "id" to id,
             "countryCode" to countryCode,
             "numberPattern" to numberPattern,
             "description" to description,
             "isActive" to isActive,
-            "createdAt" to createdAt
+            "createdAt" to createdAt,
         )
-    }
 }

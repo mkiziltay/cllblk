@@ -3,9 +3,10 @@ package com.example.callblocker.validation
 
 import android.content.Context
 import android.util.Log
+import com.example.callblocker.database.AllowedNumber
 import com.example.callblocker.database.BlockingRule
-import com.google.i18n.phonenumbers.PhoneNumberUtil
 import com.google.i18n.phonenumbers.NumberParseException
+import com.google.i18n.phonenumbers.PhoneNumberUtil
 
 object PhoneNumberMatcher {
 
@@ -46,6 +47,7 @@ object PhoneNumberMatcher {
         "380" to "UA"
     )
 
+    // Engelleme kuralı eşleştirme
     fun matches(
         context: Context,
         phoneNumber: String?,
@@ -53,12 +55,42 @@ object PhoneNumberMatcher {
         simCountryIso: String?
     ): Boolean {
 
+        return matchesPattern(
+            phoneNumber,
+            rule.countryCode,
+            rule.numberPattern,
+            simCountryIso
+        )
+    }
+
+    // İzin verilen numara eşleştirme
+    fun matches(
+        context: Context,
+        phoneNumber: String?,
+        allowedNumber: AllowedNumber,
+        simCountryIso: String?
+    ): Boolean {
+
+        return matchesPattern(
+            phoneNumber,
+            allowedNumber.countryCode,
+            allowedNumber.numberPattern,
+            simCountryIso
+        )
+    }
+
+    // Ortak numara eşleştirme algoritması
+    private fun matchesPattern(
+        phoneNumber: String?,
+        ruleCountryCode: String,
+        pattern: String,
+        simCountryIso: String?
+    ): Boolean {
+
         if (phoneNumber.isNullOrBlank()) return false
 
         val countryCode =
-            rule.countryCode.filter { it.isDigit() }
-
-        val pattern = rule.numberPattern
+            ruleCountryCode.filter { it.isDigit() }
 
         if (
             countryCode.isBlank() ||
@@ -68,8 +100,9 @@ object PhoneNumberMatcher {
             return false
         }
 
-        val region =
-            countryRegions[countryCode] ?: return false
+        if (countryRegions[countryCode] == null) {
+            return false
+        }
 
         val input = phoneNumber.trim()
         val digits = input.filter { it.isDigit() }
@@ -96,7 +129,10 @@ object PhoneNumberMatcher {
                     ?.uppercase()
                     ?.takeIf { it.isNotBlank() }
                     ?: run {
-                        Log.d(TAG, "SIM ülke bilgisi güvenilir değil.")
+                        Log.d(
+                            TAG,
+                            "SIM ülke bilgisi güvenilir değil."
+                        )
                         return false
                     }
 
@@ -114,7 +150,9 @@ object PhoneNumberMatcher {
             if (actualCountryCode != countryCode) {
                 Log.d(
                     TAG,
-                    "Ülke kodu uyuşmuyor: gelen=$actualCountryCode kural=$countryCode"
+                    "Ülke kodu uyuşmuyor: " +
+                        "gelen=$actualCountryCode " +
+                        "kural=$countryCode"
                 )
                 return false
             }
@@ -140,13 +178,48 @@ object PhoneNumberMatcher {
 
         } catch (e: NumberParseException) {
 
-            Log.d(TAG, "Numara çözümlenemedi: ${e.message}")
+            Log.d(
+                TAG,
+                "Numara çözümlenemedi: ${e.message}"
+            )
             return false
 
         } catch (e: Exception) {
 
-            Log.e(TAG, "Numara eşleştirme hatası.", e)
+            Log.e(
+                TAG,
+                "Numara eşleştirme hatası.",
+                e
+            )
             return false
         }
     }
+
+    
+fun matchesRule(
+    phoneNumber: String?,
+    rule: BlockingRule,
+    simCountryIso: String?
+): Boolean {
+    return matchesPattern(
+        phoneNumber,
+        rule.countryCode,
+        rule.numberPattern,
+        simCountryIso
+    )
+}
+
+fun matchesAllowedNumber(
+    phoneNumber: String?,
+    allowedNumber: AllowedNumber,
+    simCountryIso: String?
+): Boolean {
+    return matchesPattern(
+        phoneNumber,
+        allowedNumber.countryCode,
+        allowedNumber.numberPattern,
+        simCountryIso
+    )
+}
+
 }

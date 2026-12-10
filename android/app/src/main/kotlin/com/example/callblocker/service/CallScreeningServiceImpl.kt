@@ -9,14 +9,17 @@ import android.telecom.TelecomManager
 import android.telephony.PhoneStateListener
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
+import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
 import com.example.callblocker.database.AppDatabase
 import com.example.callblocker.database.BlockedCall
+import com.example.callblocker.validation.CallCountryMatchingResolver
 import com.example.callblocker.validation.CallSubscriptionResolver
+import com.example.callblocker.validation.CallDecision
+import com.example.callblocker.validation.CallDecisionResolver
 import com.example.callblocker.validation.PhoneNumberMatcher
 import com.example.callblocker.validation.SimCountryResolver
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,107 +27,134 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import com.example.callblocker.validation.CallCountryMatchingResolver
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executor
 
 class CallScreeningServiceImpl : CallScreeningService() {
+    override fun onCreate() {
+        super.onCreate()
 
-    
+        if (
+            checkSelfPermission(Manifest.permission.READ_PHONE_STATE) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            Log.w(TAG, "READ_PHONE_STATE izni yok.")
+            return
+        }
 
-override fun onCreate() {
-    super.onCreate()
+        val subscriptionManager =
+            getSystemService(SubscriptionManager::class.java)
 
-    if (
-        checkSelfPermission(Manifest.permission.READ_PHONE_STATE) !=
-        PackageManager.PERMISSION_GRANTED
-    ) {
-        Log.w(TAG, "READ_PHONE_STATE izni yok.")
-        return
-    }
+        val telephonyManager =
+            getSystemService(TelephonyManager::class.java)
 
-    val subscriptionManager =
-        getSystemService(SubscriptionManager::class.java)
+        val subscriptions =
+            try {
+                subscriptionManager?.activeSubscriptionInfoList.orEmpty()
+            } catch (e: Exception) {
+                Log.e(TAG, "SIM listesi okunamadı.", e)
+                emptyList()
+            }
 
-    val telephonyManager =
-        getSystemService(TelephonyManager::class.java)
+        simCallStates.clear()
+        simCallStateListeners.clear()
+        simTelephonyCallbacks.clear()
 
-    val subscriptions = try {
-        subscriptionManager?.activeSubscriptionInfoList.orEmpty()
-    } catch (e: Exception) {
-        Log.e(TAG, "SIM listesi okunamadı.", e)
-        emptyList()
-    }
+        Log.d(TAG, "Aktif SIM sayısı: ${subscriptions.size}")
 
-    simCallStates.clear()
-    simCallStateListeners.clear()
+        subscriptions.forEach { info ->
 
-    Log.d(TAG, "Aktif SIM sayısı: ${subscriptions.size}")
-    Log.d(TAG, "SIM çağrı dinleyicileri başlatılıyor.")
+            val subId = info.subscriptionId
 
-    subscriptions.forEach { info ->
+            val perSimManager =
+                try {
+                    telephonyManager?.createForSubscriptionId(subId)
+                } catch (e: Exception) {
+                    Log.e(TAG, "SIM yöneticisi oluşturulamadı: $subId", e)
+                    null
+                } ?: return@forEach
 
-        val subId = info.subscriptionId
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val callback =
+                        object :
+                            TelephonyCallback(),
+                            TelephonyCallback.CallStateListener {
+                            override fun onCallStateChanged(state: Int) {
+                                simCallStates[subId] = state
 
-        val perSimManager = try {
-            telephonyManager?.createForSubscriptionId(subId)
-        } catch (e: Exception) {
-            Log.e(TAG, "SIM TelephonyManager oluşturulamadı: $subId", e)
-            null
-        } ?: return@forEach
+                                Log.d(
+                                    TAG,
+                                    "SIM ÇAĞRI DURUMU: " +
+                                        "Slot=${info.simSlotIndex}, " +
+                                        "SubscriptionId=$subId, " +
+                                        "State=$state",
+                                )
+                            }
+                        }
 
-        val listener = object : PhoneStateListener() {
+                    perSimManager.registerTelephonyCallback(
+                        telephonyExecutor,
+                        callback,
+                    )
 
-            override fun onCallStateChanged(
-                state: Int,
-                phoneNumber: String?
-            ) {
-                simCallStates[subId] = state
+                    simTelephonyCallbacks.add(
+                        perSimManager to callback,
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    val listener =
+                        object : PhoneStateListener() {
+                            @Deprecated("Deprecated in Java")
+                            override fun onCallStateChanged(
+                                state: Int,
+                                phoneNumber: String?,
+                            ) {
+                                simCallStates[subId] = state
 
-                val stateName = when (state) {
-                    TelephonyManager.CALL_STATE_IDLE -> "IDLE"
-                    TelephonyManager.CALL_STATE_RINGING -> "RINGING"
-                    TelephonyManager.CALL_STATE_OFFHOOK -> "OFFHOOK"
-                    else -> "UNKNOWN"
+                                Log.d(
+                                    TAG,
+                                    "SIM ÇAĞRI DURUMU: " +
+                                        "Slot=${info.simSlotIndex}, " +
+                                        "SubscriptionId=$subId, " +
+                                        "State=$state",
+                                )
+                            }
+                        }
+
+                    @Suppress("DEPRECATION")
+                    perSimManager.listen(
+                        listener,
+                        PhoneStateListener.LISTEN_CALL_STATE,
+                    )
+
+                    simCallStateListeners.add(
+                        perSimManager to listener,
+                    )
                 }
 
                 Log.d(
                     TAG,
-                    "SIM ÇAĞRI DURUMU: " +
-                        "Slot=${info.simSlotIndex}, " +
-                        "SubscriptionId=$subId, " +
-                        "State=$stateName"
+                    "SIM dinleyicisi kaydedildi: " +
+                        "Slot=${info.simSlotIndex}, ID=$subId",
                 )
+            } catch (e: SecurityException) {
+                Log.e(TAG, "SIM dinleyicisi izin hatası: $subId", e)
+            } catch (e: Exception) {
+                Log.e(TAG, "SIM dinleyicisi kaydedilemedi: $subId", e)
             }
         }
 
-        try {
-            perSimManager.listen(
-                listener,
-                PhoneStateListener.LISTEN_CALL_STATE
-            )
+        Log.d(
+            TAG,
+            "Yeni API dinleyici sayısı: ${simTelephonyCallbacks.size}",
+        )
 
-            simCallStateListeners.add(
-                perSimManager to listener
-            )
-
-            Log.d(
-                TAG,
-                "Dinleyici kaydedildi: Slot=${info.simSlotIndex}, ID=$subId"
-            )
-
-        } catch (e: SecurityException) {
-            Log.e(TAG, "SIM dinleyicisi için izin hatası: $subId", e)
-        } catch (e: Exception) {
-            Log.e(TAG, "SIM dinleyicisi kaydedilemedi: $subId", e)
-        }
+        Log.d(
+            TAG,
+            "Eski API dinleyici sayısı: ${simCallStateListeners.size}",
+        )
     }
-
-    Log.d(
-        TAG,
-        "Kaydedilen SIM dinleyicisi sayısı: ${simCallStateListeners.size}"
-    )
-}
-
-
 
     companion object {
         private const val TAG = "CallBlockerScreening"
@@ -135,10 +165,18 @@ override fun onCreate() {
 
     private val simCallStates = ConcurrentHashMap<Int, Int>()
 
-    private val simCallStateListeners = mutableListOf<Pair<TelephonyManager, PhoneStateListener>>()
+    private val simCallStateListeners =
+        mutableListOf<Pair<TelephonyManager, PhoneStateListener>>()
+
+    private val simTelephonyCallbacks =
+        mutableListOf<Pair<TelephonyManager, TelephonyCallback>>()
+
+    private val telephonyExecutor: Executor =
+        java.util.concurrent.Executor { command ->
+            command.run()
+        }
 
     override fun onScreenCall(callDetails: Call.Details) {
-
         val phoneNumber = callDetails.handle?.schemeSpecificPart
 
         val subscriptionManager = getSystemService(SubscriptionManager::class.java)
@@ -169,7 +207,7 @@ override fun onCreate() {
                     TAG,
                     "SIM: Slot=${info.simSlotIndex}, " +
                         "ID=${info.subscriptionId}, " +
-                        "ISO=${countryIso ?: "BULUNAMADI"}"
+                        "ISO=${countryIso ?: "BULUNAMADI"}",
                 )
 
                 countryIso?.let { info.subscriptionId to it }
@@ -179,188 +217,240 @@ override fun onCreate() {
         Log.d(TAG, "Çağrı SIM ID: ${incomingSubscriptionId ?: "BELİRLENEMEDİ"}")
         Log.d(TAG, "Aktif SIM ülkeleri: ${simCountries.map { it.second }.distinct()}")
 
-        
-serviceScope.launch {
+        serviceScope.launch {
+            try {
+                // 1. Çağrının hangi SIM üzerinden geldiğini belirle.
+                val ringingSubscription =
+                    awaitRingingSubscription(subscriptions)
 
-    try {
+                val resolvedSubscriptionId =
+                    ringingSubscription?.subscriptionId
+                        ?: incomingSubscriptionId
 
-        // 1. Çağrının hangi SIM üzerinden geldiğini belirle.
-        val ringingSubscription =
-            awaitRingingSubscription(subscriptions)
-
-        val resolvedSubscriptionId =
-            ringingSubscription?.subscriptionId
-                ?: incomingSubscriptionId
-
-        Log.d(
-            TAG,
-            "Çözümlenen çağrı SIM: ${
-                resolvedSubscriptionId ?: "BELİRLENEMEDİ"
-            }"
-        )
-
-        
-        // 2. Numara eşleştirmesi için ülkeyi belirle.
-
-        // Daha önce okunan SIM ülkelerini abonelik ID'siyle eşleştir.
-        // Ülke bilgisi okunamayan SIM'ler null olarak korunur.
-        val countryBySubscriptionId =
-            subscriptions.associate { info ->
-
-                info.subscriptionId to simCountries
-                    .firstOrNull { it.first == info.subscriptionId }
-                    ?.second
-            }
-
-        // Ülke seçimini bağımsız resolver sınıfına devret.
-        val countryForMatching =
-            CallCountryMatchingResolver.resolveCountryForMatching(
-                resolvedSubscriptionId = resolvedSubscriptionId,
-                activeSubscriptionIds = subscriptions.map {
-                    it.subscriptionId
-                },
-                countryBySubscriptionId = countryBySubscriptionId
-            )
-
-
-        Log.d(
-            TAG,
-            "Eşleştirme için SIM ülkesi: ${
-                countryForMatching ?: "GÜVENİLİR DEĞİL"
-            }"
-        )
-
-        // Gelen aramanın hangi SIM üzerinden yapıldığını logla.
-val selectedSubscription =
-    resolvedSubscriptionId?.let { id ->
-        subscriptions.firstOrNull {
-            it.subscriptionId == id
-        }
-    }
-
-Log.d(
-    TAG,
-    "GELEN ARAMA SIM: " +
-        "Slot=${selectedSubscription?.simSlotIndex ?: "BELİRLENEMEDİ"}, " +
-        "SubscriptionId=${resolvedSubscriptionId ?: "BELİRLENEMEDİ"}, " +
-        "CountryISO=${countryForMatching ?: "BİLİNMİYOR"}"
-)
-
-        // 3. Aktif kuralları veritabanından oku.
-        val dao = AppDatabase
-            .getDatabase(applicationContext)
-            .blockingRuleDao()
-
-        val activeRules = withTimeoutOrNull(DATABASE_TIMEOUT) {
-            dao.getActiveRules()
-        }
-
-        if (activeRules == null) {
-
-            Log.e(TAG, "Veritabanı zaman aşımına uğradı.")
-
-            respondToCall(
-                callDetails,
-                createResponse(false)
-            )
-
-            return@launch
-        }
-
-        // 4. Gelen numarayla eşleşen kuralı bul.
-val matchedRule = activeRules.firstOrNull { rule ->
-
-    PhoneNumberMatcher.matches(
-        applicationContext,
-        phoneNumber,
-        rule,
-        countryForMatching
-    )
-}
-
-val shouldBlock = matchedRule != null
-
-        // 5. Engellenen aramayı veritabanına kaydet.
-if (matchedRule != null && !phoneNumber.isNullOrBlank()) {
-
-    try {
-
-        val savedId = withTimeoutOrNull(1000L) {
-
-            AppDatabase
-                .getDatabase(applicationContext)
-                .blockedCallDao()
-                .insert(
-                    BlockedCall(
-                        phoneNumber = phoneNumber,
-                        countryCode = matchedRule.countryCode,
-                        matchedRuleId = matchedRule.id,
-                        matchedRuleDescription = matchedRule.description
-                    )
+                Log.d(
+                    TAG,
+                    "Çözümlenen çağrı SIM: ${
+                        resolvedSubscriptionId ?: "BELİRLENEMEDİ"
+                    }",
                 )
-        }
 
-        if (savedId != null) {
-            Log.d(
-                TAG,
-                "Engellenen arama veritabanına kaydedildi. ID=$savedId"
-            )
-        } else {
-            Log.w(
-                TAG,
-                "Engellenen arama kaydı zaman aşımına uğradı."
-            )
-        }
+                // 2. Numara eşleştirmesi için ülkeyi belirle.
 
-    } catch (e: Exception) {
+                // Daha önce okunan SIM ülkelerini abonelik ID'siyle eşleştir.
+                // Ülke bilgisi okunamayan SIM'ler null olarak korunur.
+                val countryBySubscriptionId =
+                    subscriptions.associate { info ->
 
-        Log.e(
-            TAG,
-            "Engellenen arama veritabanına kaydedilemedi.",
-            e
-        )
-    }
-}
-        
-        Log.d(TAG, "Aktif kural sayısı: ${activeRules.size}")
+                        info.subscriptionId to
+                            simCountries
+                                .firstOrNull { it.first == info.subscriptionId }
+                                ?.second
+                    }
 
-        Log.d(TAG, "Engelleme kararı: $shouldBlock")
+                // Ülke seçimini bağımsız resolver sınıfına devret.
+                val countryForMatching =
+                    CallCountryMatchingResolver.resolveCountryForMatching(
+                        resolvedSubscriptionId = resolvedSubscriptionId,
+                        activeSubscriptionIds =
+                            subscriptions.map {
+                                it.subscriptionId
+                            },
+                        countryBySubscriptionId = countryBySubscriptionId,
+                    )
 
-        // 6. Arama kararını Android'e bildir.
-        respondToCall(
-            callDetails,
-            createResponse(shouldBlock)
-        )
+                Log.d(
+                    TAG,
+                    "Eşleştirme için SIM ülkesi: ${
+                        countryForMatching ?: "GÜVENİLİR DEĞİL"
+                    }",
+                )
 
-        Log.d(
-            TAG,
-            if (shouldBlock) {
-                "Arama reddedildi."
-            } else {
-                "Aramaya izin verildi."
+                // Gelen aramanın hangi SIM üzerinden yapıldığını logla.
+                val selectedSubscription =
+                    resolvedSubscriptionId?.let { id ->
+                        subscriptions.firstOrNull {
+                            it.subscriptionId == id
+                        }
+                    }
+
+                Log.d(
+                    TAG,
+                    "GELEN ARAMA SIM: " +
+                        "Slot=${selectedSubscription?.simSlotIndex ?: "BELİRLENEMEDİ"}, " +
+                        "SubscriptionId=${resolvedSubscriptionId ?: "BELİRLENEMEDİ"}, " +
+                        "CountryISO=${countryForMatching ?: "BİLİNMİYOR"}",
+                )
+
+                // 3. Önce izin verilen numaraları kontrol et.
+                val allowedNumberDao =
+                    AppDatabase
+                        .getDatabase(applicationContext)
+                        .allowedNumberDao()
+
+                val allowedNumbers =
+                    withTimeoutOrNull(DATABASE_TIMEOUT) {
+                        allowedNumberDao.getAllAllowedNumbersOnce()
+                    }
+
+                if (allowedNumbers == null) {
+    Log.e(
+        TAG,
+        "İzin verilen numaralar okunamadı. Aramaya izin veriliyor."
+    )
+
+    respondToCall(
+        callDetails,
+        createResponse(false)
+    )
+
+    return@launch
+} else {
+                    Log.d(
+                        TAG,
+                        "İzin verilen numara sayısı: ${allowedNumbers.size}",
+                    )
+
+                    val matchedAllowedNumber =
+                        allowedNumbers.firstOrNull { allowed ->
+
+                            PhoneNumberMatcher.matches(
+                                applicationContext,
+                                phoneNumber,
+                                allowed,
+                                countryForMatching,
+                            )
+                        }
+
+                    if (matchedAllowedNumber != null) {
+                        Log.d(
+                            TAG,
+                            "Numara izin verilenler listesinde bulundu: " +
+                                matchedAllowedNumber.description,
+                        )
+
+                        Log.d(TAG, "Engelleme uygulanmayacak.")
+
+                        respondToCall(
+                            callDetails,
+                            createResponse(false),
+                        )
+
+                        return@launch
+                    }
+                }
+
+                Log.d(TAG, "İzin verilen numara eşleşmesi bulunamadı.")
+
+                // 4. Aktif kuralları veritabanından oku.
+                val dao =
+                    AppDatabase
+                        .getDatabase(applicationContext)
+                        .blockingRuleDao()
+
+                val activeRules =
+                    withTimeoutOrNull(DATABASE_TIMEOUT) {
+                        dao.getActiveRules()
+                    }
+
+                if (activeRules == null) {
+                    Log.e(TAG, "Veritabanı zaman aşımına uğradı.")
+
+                    respondToCall(
+                        callDetails,
+                        createResponse(false),
+                    )
+
+                    return@launch
+                }
+
+                // 5. Gelen numarayla eşleşen kuralı bul.
+                val matchedRule =
+                    activeRules.firstOrNull { rule ->
+
+                        PhoneNumberMatcher.matches(
+                            applicationContext,
+                            phoneNumber,
+                            rule,
+                            countryForMatching,
+                        )
+                    }
+
+                val shouldBlock = matchedRule != null
+
+                // 6. Engellenen aramayı veritabanına kaydet.
+                if (matchedRule != null && !phoneNumber.isNullOrBlank()) {
+                    try {
+                        val savedId =
+                            withTimeoutOrNull(1000L) {
+                                AppDatabase
+                                    .getDatabase(applicationContext)
+                                    .blockedCallDao()
+                                    .insert(
+                                        BlockedCall(
+                                            phoneNumber = phoneNumber,
+                                            countryCode = matchedRule.countryCode,
+                                            matchedRuleId = matchedRule.id,
+                                            matchedRuleDescription = matchedRule.description,
+                                        ),
+                                    )
+                            }
+
+                        if (savedId != null) {
+                            Log.d(
+                                TAG,
+                                "Engellenen arama veritabanına kaydedildi. ID=$savedId",
+                            )
+                        } else {
+                            Log.w(
+                                TAG,
+                                "Engellenen arama kaydı zaman aşımına uğradı.",
+                            )
+                        }
+                    } catch (e: Exception) {
+                        Log.e(
+                            TAG,
+                            "Engellenen arama veritabanına kaydedilemedi.",
+                            e,
+                        )
+                    }
+                }
+
+                Log.d(TAG, "Aktif kural sayısı: ${activeRules.size}")
+
+                Log.d(TAG, "Engelleme kararı: $shouldBlock")
+
+                // 7. Arama kararını Android'e bildir.
+                respondToCall(
+                    callDetails,
+                    createResponse(shouldBlock),
+                )
+
+                Log.d(
+                    TAG,
+                    if (shouldBlock) {
+                        "Arama reddedildi."
+                    } else {
+                        "Aramaya izin verildi."
+                    },
+                )
+            } catch (e: Exception) {
+                Log.e(
+                    TAG,
+                    "Arama filtreleme hatası. Aramaya izin veriliyor.",
+                    e,
+                )
+
+                respondToCall(
+                    callDetails,
+                    createResponse(false),
+                )
             }
-        )
-
-    } catch (e: Exception) {
-
-        Log.e(
-            TAG,
-            "Arama filtreleme hatası. Aramaya izin veriliyor.",
-            e
-        )
-
-        respondToCall(
-            callDetails,
-            createResponse(false)
-        )
-    }
-}
-
+        }
     }
 
     private fun logPhoneAccountDiagnostics(
         callDetails: Call.Details,
-        subscriptions: List<SubscriptionInfo>
+        subscriptions: List<SubscriptionInfo>,
     ) {
         Log.d(TAG, "========== PHONE ACCOUNT TEŞHİSİ ==========")
 
@@ -377,10 +467,13 @@ if (matchedRule != null && !phoneNumber.isNullOrBlank()) {
 
         Log.d(
             TAG,
-            "Gelen çağrının AccountHandle: " + if (incomingHandle == null) "NULL" else "MEVCUT"
+            "Gelen çağrının AccountHandle: " + if (incomingHandle == null) "NULL" else "MEVCUT",
         )
 
-        fun inspectHandle(source: String, handle: android.telecom.PhoneAccountHandle) {
+        fun inspectHandle(
+            source: String,
+            handle: android.telecom.PhoneAccountHandle,
+        ) {
             val accountId = handle.id.orEmpty()
 
             // Hassas hesap kimliğini tamamen loglamıyoruz.
@@ -410,7 +503,7 @@ if (matchedRule != null && !phoneNumber.isNullOrBlank()) {
                     "Component=${handle.componentName.flattenToShortString()}, " +
                     "SubscriptionId=$subscriptionId, " +
                     "Slot=${subscription?.simSlotIndex ?: "BULUNAMADI"}, " +
-                    "CountryISO=${subscription?.countryIso ?: "BULUNAMADI"}"
+                    "CountryISO=${subscription?.countryIso ?: "BULUNAMADI"}",
             )
         }
 
@@ -439,19 +532,17 @@ if (matchedRule != null && !phoneNumber.isNullOrBlank()) {
         Log.d(TAG, "========== PHONE ACCOUNT TEŞHİSİ SON ==========")
     }
 
-    private fun createResponse(shouldBlock: Boolean): CallResponse {
-
-        return CallResponse.Builder()
+    private fun createResponse(shouldBlock: Boolean): CallResponse =
+        CallResponse
+            .Builder()
             .setDisallowCall(shouldBlock)
             .setRejectCall(shouldBlock)
             .setSilenceCall(false)
             .setSkipCallLog(false)
             .setSkipNotification(false)
             .build()
-    }
 
     private fun maskPhoneNumber(number: String?): String {
-
         if (number.isNullOrBlank()) {
             return "Bilinmeyen numara"
         }
@@ -466,9 +557,28 @@ if (matchedRule != null && !phoneNumber.isNullOrBlank()) {
     }
 
     override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            simTelephonyCallbacks.forEach { (manager, callback) ->
+                try {
+                    manager.unregisterTelephonyCallback(callback)
+                } catch (e: Exception) {
+                    Log.e(TAG, "TelephonyCallback kaldırılamadı.", e)
+                }
+            }
+
+            simTelephonyCallbacks.clear()
+        }
 
         simCallStateListeners.forEach { (manager, listener) ->
-            manager.listen(listener, PhoneStateListener.LISTEN_NONE)
+            try {
+                @Suppress("DEPRECATION")
+                manager.listen(
+                    listener,
+                    PhoneStateListener.LISTEN_NONE,
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, "PhoneStateListener kaldırılamadı.", e)
+            }
         }
 
         simCallStateListeners.clear()
@@ -479,13 +589,9 @@ if (matchedRule != null && !phoneNumber.isNullOrBlank()) {
         super.onDestroy()
     }
 
-    private suspend fun awaitRingingSubscription(
-        subscriptions: List<SubscriptionInfo>
-    ): SubscriptionInfo? {
-
+    private suspend fun awaitRingingSubscription(subscriptions: List<SubscriptionInfo>): SubscriptionInfo? {
         return withTimeoutOrNull(600L) {
             while (true) {
-
                 val ringingSims =
                     subscriptions.filter {
                         simCallStates[it.subscriptionId] == TelephonyManager.CALL_STATE_RINGING

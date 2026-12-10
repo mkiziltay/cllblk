@@ -11,9 +11,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         BlockingRule::class,
-        BlockedCall::class
+        BlockedCall::class,
+        AllowedNumber::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,6 +22,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun blockingRuleDao(): BlockingRuleDao
 
     abstract fun blockedCallDao(): BlockedCallDao
+
+    abstract fun allowedNumberDao(): AllowedNumberDao
 
     companion object {
 
@@ -32,17 +35,35 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(database: SupportSQLiteDatabase) {
 
                 database.execSQL(
-    """
-    CREATE TABLE IF NOT EXISTS blocked_calls (
-        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        phoneNumber TEXT NOT NULL,
-        countryCode TEXT,
-        matchedRuleId INTEGER,
-        matchedRuleDescription TEXT NOT NULL,
-        callTimestamp INTEGER NOT NULL
-    )
-    """.trimIndent()
-)
+                    """
+                    CREATE TABLE IF NOT EXISTS blocked_calls (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        phoneNumber TEXT NOT NULL,
+                        countryCode TEXT,
+                        matchedRuleId INTEGER,
+                        matchedRuleDescription TEXT NOT NULL,
+                        callTimestamp INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        internal val MIGRATION_2_3 = object : Migration(2, 3) {
+
+            override fun migrate(database: SupportSQLiteDatabase) {
+
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS allowed_numbers (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        countryCode TEXT NOT NULL,
+                        numberPattern TEXT NOT NULL,
+                        description TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
             }
         }
 
@@ -55,7 +76,10 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "callblocker_database"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(
+                        MIGRATION_1_2,
+                        MIGRATION_2_3
+                    )
                     .build()
 
                 INSTANCE = instance

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'rule_form_screen.dart';
 import '../services/call_blocker_service.dart';
-import '../models/blocking_rule.dart';
+import 'allowed_numbers_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +13,8 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _ruleCount = 0;
+  int _blockedCallCount = 0;
+  int _allowedNumberCount = 0;
   bool _loading = true;
 
   bool _roleHeld = false;
@@ -51,63 +53,69 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _loadData() async {
-    try {
-      final result = await CallBlockerService.getRules();
-
-      final rules = result.map((item) => BlockingRule.fromMap(item)).toList();
-
-      if (!mounted) return;
-
-      setState(() {
-        _ruleCount = rules.length;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() => _loading = false);
-
-      _showMessage('Kurallar yüklenemedi: $e');
-    }
-  }
-
-  Future<void> _checkPermissions() async {
   try {
-    final contacts =
-        await CallBlockerService.hasContactsPermission();
+    final results = await Future.wait([
+      CallBlockerService.getRules(),
+      CallBlockerService.getBlockedCalls(),
+      CallBlockerService.getAllowedNumbers(),
+    ]);
 
-    final phoneState =
-        await CallBlockerService.hasPhoneStatePermission();
+    final rules = results[0];
+    final blockedCalls = results[1];
+    final allowedNumbers = results[2];
 
     if (!mounted) return;
 
     setState(() {
-      _contactsGranted = contacts;
-      _phoneStateGranted = phoneState;
-      _checkingContacts = false;
-      _checkingPhoneState = false;
+      _ruleCount = rules.length;
+      _blockedCallCount = blockedCalls.length;
+      _allowedNumberCount = allowedNumbers.length;
+      _loading = false;
     });
-
-    if (contacts && phoneState) {
-      await _checkRoleStatus();
-    } else {
-      setState(() {
-        _roleHeld = false;
-        _checkingRole = false;
-      });
-    }
   } catch (e) {
     if (!mounted) return;
 
-    setState(() {
-      _checkingContacts = false;
-      _checkingPhoneState = false;
-      _checkingRole = false;
-    });
+    setState(() => _loading = false);
 
-    _showMessage('İzin durumu kontrol edilemedi: $e');
+    _showMessage('Veriler yüklenemedi: $e');
   }
 }
+
+  Future<void> _checkPermissions() async {
+    try {
+      final contacts = await CallBlockerService.hasContactsPermission();
+
+      final phoneState = await CallBlockerService.hasPhoneStatePermission();
+
+      if (!mounted) return;
+
+      setState(() {
+        _contactsGranted = contacts;
+        _phoneStateGranted = phoneState;
+        _checkingContacts = false;
+        _checkingPhoneState = false;
+      });
+
+      if (contacts && phoneState) {
+        await _checkRoleStatus();
+      } else {
+        setState(() {
+          _roleHeld = false;
+          _checkingRole = false;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _checkingContacts = false;
+        _checkingPhoneState = false;
+        _checkingRole = false;
+      });
+
+      _showMessage('İzin durumu kontrol edilemedi: $e');
+    }
+  }
 
   Future<void> _checkRoleStatus() async {
     try {
@@ -216,51 +224,50 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _requestPhoneState() async {
-  if (_requestingPhoneState || _phoneStateGranted) return;
+    if (_requestingPhoneState || _phoneStateGranted) return;
 
-  setState(() => _requestingPhoneState = true);
+    setState(() => _requestingPhoneState = true);
 
-  try {
-    await CallBlockerService.requestPhoneStatePermission();
+    try {
+      await CallBlockerService.requestPhoneStatePermission();
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    final granted =
-        await CallBlockerService.hasPhoneStatePermission();
+      final granted = await CallBlockerService.hasPhoneStatePermission();
 
-    setState(() {
-      _phoneStateGranted = granted;
-    });
+      setState(() {
+        _phoneStateGranted = granted;
+      });
 
-    _showMessage(
-      granted
-          ? 'Telefon durumu izni başarıyla verildi.'
-          : 'Telefon durumu izni verilmedi.',
-    );
+      _showMessage(
+        granted
+            ? 'Telefon durumu izni başarıyla verildi.'
+            : 'Telefon durumu izni verilmedi.',
+      );
 
-    if (granted && _contactsGranted) {
-      await _checkRoleStatus();
-    }
-  } catch (e) {
-    if (!mounted) return;
-    _showMessage('Telefon izni alınamadı: $e');
-  } finally {
-    if (mounted) {
-      setState(() => _requestingPhoneState = false);
+      if (granted && _contactsGranted) {
+        await _checkRoleStatus();
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _showMessage('Telefon izni alınamadı: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _requestingPhoneState = false);
+      }
     }
   }
-}
 
   Future<void> _enableBlocking() async {
     if (!_contactsGranted) {
-  await _requestContacts();
-  return;
-}
+      await _requestContacts();
+      return;
+    }
 
-if (!_phoneStateGranted) {
-  await _requestPhoneState();
-  return;
-}
+    if (!_phoneStateGranted) {
+      await _requestPhoneState();
+      return;
+    }
 
     if (_requestingRole || _roleHeld) return;
 
@@ -339,9 +346,7 @@ if (!_phoneStateGranted) {
   }
 
   Widget _buildPermissionCard() {
-    if (_checkingContacts ||
-    _checkingPhoneState ||
-    _checkingRole) {
+    if (_checkingContacts || _checkingPhoneState || _checkingRole) {
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(20),
@@ -412,59 +417,55 @@ if (!_phoneStateGranted) {
     }
 
     if (!_phoneStateGranted) {
-  return Card(
-    color: Colors.orange.withValues(alpha: 0.10),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
+      return Card(
+        color: Colors.orange.withValues(alpha: 0.10),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.phone_android, color: Colors.orange),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Telefon durumu izni gerekli',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+              const Row(
+                children: [
+                  Icon(Icons.phone_android, color: Colors.orange),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Telefon durumu izni gerekli',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Çift SIM kartlı telefonlarda SIM abonelik '
+                'bilgilerini kontrol edebilmek için telefon '
+                'durumu iznini etkinleştirmelisiniz.',
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _requestingPhoneState ? null : _requestPhoneState,
+                  icon: _requestingPhoneState
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.phone_android),
+                  label: Text(
+                    _requestingPhoneState
+                        ? 'İşlem yapılıyor...'
+                        : 'Telefon Durumu İznini Ver',
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          const Text(
-            'Çift SIM kartlı telefonlarda SIM abonelik '
-            'bilgilerini kontrol edebilmek için telefon '
-            'durumu iznini etkinleştirmelisiniz.',
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _requestingPhoneState
-                  ? null
-                  : _requestPhoneState,
-              icon: _requestingPhoneState
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : const Icon(Icons.phone_android),
-              label: Text(
-                _requestingPhoneState
-                    ? 'İşlem yapılıyor...'
-                    : 'Telefon Durumu İznini Ver',
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
+        ),
+      );
+    }
 
     if (_roleHeld) {
       return Card(
@@ -576,25 +577,30 @@ if (!_phoneStateGranted) {
             const SizedBox(height: 20),
 
             GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 1.25,
-              children: [
-                _StatCard(
-                  icon: Icons.shield,
-                  title: 'Engelleme kuralları',
-                  value: _loading ? '...' : '$_ruleCount',
-                ),
-                const _StatCard(
-                  icon: Icons.phone_disabled,
-                  title: 'Engellenen aramalar',
-                  value: '0',
-                ),
-              ],
-            ),
+  crossAxisCount: 2,
+  shrinkWrap: true,
+  physics: const NeverScrollableScrollPhysics(),
+  crossAxisSpacing: 12,
+  mainAxisSpacing: 12,
+  childAspectRatio: 1.25,
+  children: [
+    _StatCard(
+      icon: Icons.shield,
+      title: 'Engelleme kuralları',
+      value: _loading ? '...' : '$_ruleCount',
+    ),
+    _StatCard(
+      icon: Icons.phone_disabled,
+      title: 'Engellenen aramalar',
+      value: _loading ? '...' : '$_blockedCallCount',
+    ),
+    _StatCard(
+      icon: Icons.verified_user,
+      title: 'İzin verilen numaralar',
+      value: _loading ? '...' : '$_allowedNumberCount',
+    ),
+  ],
+),
 
             const SizedBox(height: 24),
 
@@ -620,18 +626,34 @@ if (!_phoneStateGranted) {
             ),
 
             Card(
-              child: ListTile(
-                leading: const Icon(Icons.shield_outlined),
-                title: const Text('İzin verilen numaralar'),
-                subtitle: const Text('Güvenilir numaralar'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  _showMessage(
-                    'İzin verilen numaralar bölümü sonraki aşamada eklenecek.',
-                  );
-                },
-              ),
-            ),
+  child: ListTile(
+    leading: const Icon(
+      Icons.verified_user_outlined,
+      color: Colors.green,
+    ),
+    title: const Text('İzin verilen numaralar'),
+    subtitle: const Text(
+      'Güvenilir numaraları yönet ve engellemeden muaf tut.',
+    ),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: () async {
+      final result = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const AllowedNumbersScreen(),
+        ),
+      );
+
+      if (!mounted) return;
+
+      if (result == true) {
+        await _loadData();
+      } else {
+        await _loadData();
+      }
+    },
+  ),
+),
           ],
         ),
       ),

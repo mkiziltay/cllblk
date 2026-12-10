@@ -22,16 +22,50 @@ class _AppNavigationState extends State<AppNavigation> {
   final GlobalKey<RulesScreenState> _rulesKey =
       GlobalKey<RulesScreenState>();
 
-  late final List<Widget> _screens = [
-    HomeScreen(key: _homeKey),
-    RulesScreen(key: _rulesKey),
-    const HistoryScreen(),
-    const SettingsScreen(),
-  ];
+  // Ekranlar ilk ihtiyaç duyulduğunda oluşturulur.
+  // Oluşturulan ekranlar sonraki geçişlerde korunur.
+  final Set<int> _initializedScreens = {0};
+
+  final Map<int, Widget> _screens = {};
+
+  @override
+  void initState() {
+    super.initState();
+
+    _screens[0] = HomeScreen(key: _homeKey);
+  }
+
+  Widget _getScreen(int index) {
+    if (_screens.containsKey(index)) {
+      return _screens[index]!;
+    }
+
+    late final Widget screen;
+
+    switch (index) {
+      case 1:
+        screen = RulesScreen(key: _rulesKey);
+        break;
+      case 2:
+        screen = const HistoryScreen();
+        break;
+      case 3:
+        screen = const SettingsScreen();
+        break;
+      default:
+        screen = const SizedBox.shrink();
+    }
+
+    _screens[index] = screen;
+    return screen;
+  }
 
   void _onDestinationSelected(int index) {
+    if (index < 0 || index > 3) return;
+
     setState(() {
       _selectedIndex = index;
+      _initializedScreens.add(index);
     });
 
     if (index == 0) {
@@ -46,7 +80,12 @@ class _AppNavigationState extends State<AppNavigation> {
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
-        children: _screens,
+        children: List.generate(
+          4,
+          (index) => _initializedScreens.contains(index)
+              ? _getScreen(index)
+              : const SizedBox.shrink(),
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

@@ -8,6 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.mock
+import com.example.callblocker.database.AllowedNumber
 
 class PhoneNumberMatcherTest {
 
@@ -27,6 +28,116 @@ class PhoneNumberMatcherTest {
         description = "Test kuralı"
     )
 
+    
+@Test
+fun allowedTurkishNumberMatchesTurkishNumber() {
+    val allowed = AllowedNumber(
+        countryCode = "+90",
+        numberPattern = "5371234567",
+        description = "İzin verilen numara"
+    )
+
+    val result = PhoneNumberMatcher.matches(
+        context,
+        "+905371234567",
+        allowed,
+        null
+    )
+
+    assertTrue(result)
+}
+
+@Test
+fun allowedGermanNumberMatchesGermanNumber() {
+    val allowed = AllowedNumber(
+        countryCode = "+49",
+        numberPattern = "15112345678",
+        description = "İzin verilen Alman numarası"
+    )
+
+    val result = PhoneNumberMatcher.matches(
+        context,
+        "+4915112345678",
+        allowed,
+        null
+    )
+
+    assertTrue(result)
+}
+
+@Test
+fun allowedTurkishNumberDoesNotMatchGermanNumber() {
+    val allowed = AllowedNumber(
+        countryCode = "+90",
+        numberPattern = "5371234567",
+        description = "İzin verilen numara"
+    )
+
+    val result = PhoneNumberMatcher.matches(
+        context,
+        "+4915112345678",
+        allowed,
+        null
+    )
+
+    assertFalse(result)
+}
+
+@Test
+fun allowedNumberSupportsWildcard() {
+    val allowed = AllowedNumber(
+        countryCode = "+90",
+        numberPattern = "537*******",
+        description = "Wildcard numara"
+    )
+
+    val result = PhoneNumberMatcher.matches(
+        context,
+        "+905371234567",
+        allowed,
+        null
+    )
+
+    assertTrue(result)
+}
+
+@Test
+fun allowedNationalNumberMatchesWithTurkishSim() {
+    val allowed = AllowedNumber(
+        countryCode = "+90",
+        numberPattern = "5371234567",
+        description = "İzin verilen numara"
+    )
+
+    val result = PhoneNumberMatcher.matches(
+        context,
+        "05371234567",
+        allowed,
+        "TR"
+    )
+
+    assertTrue(result)
+}
+
+@Test
+fun allowedNationalNumberDoesNotMatchUnknownSim() {
+    val allowed = AllowedNumber(
+        countryCode = "+90",
+        numberPattern = "5371234567",
+        description = "İzin verilen numara"
+    )
+
+    val result = PhoneNumberMatcher.matches(
+        context,
+        "05371234567",
+        allowed,
+        null
+    )
+
+    assertFalse(result)
+}
+
+    
     @Test
     fun turkishNumberMatchesTurkishRule() {
         val result = PhoneNumberMatcher.matches(

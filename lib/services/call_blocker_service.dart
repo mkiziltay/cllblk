@@ -110,6 +110,57 @@ class CallBlockerService {
         .toList();
   }
 
+  
+  // İzin verilen numara ekle
+  static Future<int> addAllowedNumber({
+    required String countryCode,
+    required String numberPattern,
+    String description = '',
+  }) async {
+    final result = await _channel.invokeMethod<int>(
+      'addAllowedNumber',
+      {
+        'countryCode': countryCode,
+        'numberPattern': numberPattern,
+        'description': description,
+      },
+    );
+
+    if (result == null) {
+      throw Exception('Kayıt ID değeri alınamadı.');
+    }
+
+    return result;
+  }
+
+  // İzin verilen numaraları getir
+  static Future<List<Map<String, dynamic>>> getAllowedNumbers() async {
+    final result = await _channel.invokeMethod<List<dynamic>>(
+      'getAllowedNumbers',
+    );
+
+    if (result == null) {
+      return [];
+    }
+
+    return result
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList();
+  }
+
+  // İzin verilen tek numarayı sil
+  static Future<void> deleteAllowedNumber(int id) async {
+    await _channel.invokeMethod('deleteAllowedNumber', {
+      'id': id,
+    });
+  }
+
+  // Bütün izin verilen numaraları sil
+  static Future<void> deleteAllAllowedNumbers() async {
+    await _channel.invokeMethod('deleteAllAllowedNumbers');
+  }
+
+
   // Tek bir engellenen arama kaydını sil
   static Future<void> deleteBlockedCall(int id) async {
     await _channel.invokeMethod('deleteBlockedCall', {
@@ -164,4 +215,6 @@ static Future<bool> hasPhoneStatePermission() async {
 static Future<void> requestPhoneStatePermission() async {
   await _channel.invokeMethod('requestPhoneStatePermission');
 }
+
+
 }
