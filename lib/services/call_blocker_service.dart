@@ -250,4 +250,29 @@ class CallBlockerService {
 
     return result ?? false;
   }
+
+  // Telefon numaralarının rehberdeki kişi isimlerini getir.
+static Future<Map<String, String>> getContactNames(
+  List<String> phoneNumbers,
+) async {
+  if (phoneNumbers.isEmpty) {
+    return {};
+  }
+
+  final result = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+    'getContactNames',
+    phoneNumbers,
+  );
+
+  if (result == null) {
+    return {};
+  }
+
+  return result.map(
+    (key, value) => MapEntry(
+      key.toString(),
+      value.toString(),
+    ),
+  );
+}
 }

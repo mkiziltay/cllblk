@@ -11,6 +11,7 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   List<Map<String, dynamic>> blockedCalls = [];
+  Map<String, String> contactNames = {};
 
   bool isLoading = true;
   String? errorMessage;
@@ -22,29 +23,51 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Future<void> loadBlockedCalls() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
+  setState(() {
+    isLoading = true;
+    errorMessage = null;
+  });
+
+  try {
+    final calls = await CallBlockerService.getBlockedCalls();
+
+    final phoneNumbers = calls
+        .map(
+          (call) => call['phoneNumber']?.toString() ?? '',
+        )
+        .where((number) => number.isNotEmpty)
+        .toSet()
+        .toList();
+
+    Map<String, String> names = {};
 
     try {
-      final calls = await CallBlockerService.getBlockedCalls();
+      final hasPermission =
+          await CallBlockerService.hasContactsPermission();
 
-      if (!mounted) return;
-
-      setState(() {
-        blockedCalls = calls;
-        isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        errorMessage = 'Arama geçmişi yüklenemedi: $e';
-        isLoading = false;
-      });
+      if (hasPermission) {
+        names = await CallBlockerService.getContactNames(phoneNumbers);
+      }
+    } catch (_) {
+      // Rehber erişimi başarısız olsa bile geçmiş gösterilmeye devam eder.
     }
+
+    if (!mounted) return;
+
+    setState(() {
+      blockedCalls = calls;
+      contactNames = names;
+      isLoading = false;
+    });
+  } catch (e) {
+    if (!mounted) return;
+
+    setState(() {
+      errorMessage = 'Arama geçmişi yüklenemedi: $e';
+      isLoading = false;
+    });
   }
+}
 
   String formatTimestamp(dynamic timestamp) {
     if (timestamp == null) return 'Tarih bilinmiyor';
@@ -254,20 +277,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
               ),
               title: Text(
-                phoneNumber,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+  contactNames[phoneNumber] ?? phoneNumber,
+  style: const TextStyle(
+    fontWeight: FontWeight.bold,
+  ),
+),
               subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 4),
-                  Text(formatTimestamp(call['callTimestamp'])),
-                  if (description.isNotEmpty)
-                    Text('Kural: $description'),
-                ],
-              ),
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    if (contactNames.containsKey(phoneNumber))
+      Text(phoneNumber),
+    const SizedBox(height: 4),
+    Text(formatTimestamp(call['callTimestamp'])),
+    if (description.isNotEmpty)
+      Text('Kural: $description'),
+  ],
+),
               isThreeLine: description.isNotEmpty,
               trailing: IconButton(
                 icon: const Icon(

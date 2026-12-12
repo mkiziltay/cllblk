@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.ContactsContract
 import android.telephony.SubscriptionManager
 import android.util.Log
 import androidx.core.app.ActivityCompat
@@ -268,6 +269,31 @@ class MainActivity : FlutterActivity() {
                     return@setMethodCallHandler
                 }
 
+                "getContactNames" -> {
+                    activityScope.launch {
+                        try {
+                            val numbers =
+                                call.arguments as? List<*>
+                                    ?: emptyList<Any>()
+
+                            val contactNames =
+                                withContext(Dispatchers.IO) {
+                                    getContactNames(numbers)
+                                }
+
+                            result.success(contactNames)
+                        } catch (e: Exception) {
+                            result.error(
+                                "CONTACT_LOOKUP_FAILED",
+                                e.message ?: "Kişi isimleri alınamadı.",
+                                null,
+                            )
+                        }
+                    }
+
+                    return@setMethodCallHandler
+                }
+
                 "requestContactsPermission" -> {
                     requestContactsPermission(result)
                     return@setMethodCallHandler
@@ -304,7 +330,6 @@ class MainActivity : FlutterActivity() {
                     val response =
                         withContext(Dispatchers.IO) {
                             when (call.method) {
-
                                 "addRule" -> {
                                     val args =
                                         call.arguments as? Map<*, *>
@@ -911,6 +936,101 @@ class MainActivity : FlutterActivity() {
                 null,
             )
         }
+    }
+
+    private fun getContactNames(numbers: List<*>): Map<String, String> {
+        if (!hasContactsPermission()) {
+            return emptyMap()
+        }
+
+        val result = mutableMapOf<String, String>()
+
+        val queriedNumbers = mutableSetOf<String>()
+
+        numbers
+            .filterIsInstance<String>()
+            .filter { it.isNotBlank() }
+            .distinct()
+            .forEach { phoneNumber ->
+
+                val normalized =
+                    phoneNumber.filter {
+                        it.isDigit() || it == '+'
+                    }
+
+                val candidates = linkedSetOf<String>()
+
+                // Önce orijinal numarayı dene.
+                candidates.add(phoneNumber)
+
+                // Biçimlendirilmiş numarayı dene.
+                if (normalized.isNotBlank()) {
+                    candidates.add(normalized)
+                }
+
+                // Türkiye numaraları için alternatif biçimler.
+                val digits = normalized.filter { it.isDigit() }
+
+                when {
+                    digits.startsWith("90") && digits.length == 12 -> {
+                        candidates.add("+$digits")
+                        candidates.add("0${digits.substring(2)}")
+                        candidates.add(digits.substring(2))
+                    }
+
+                    digits.startsWith("0") && digits.length == 11 -> {
+                        candidates.add("+90${digits.substring(1)}")
+                        candidates.add("90${digits.substring(1)}")
+                        candidates.add(digits.substring(1))
+                    }
+
+                    digits.length == 10 -> {
+                        candidates.add("0$digits")
+                        candidates.add("+90$digits")
+                        candidates.add("90$digits")
+                    }
+                }
+
+                for (candidate in candidates) {
+                    val queryKey = candidate.filter { it.isDigit() }
+
+                    if (queryKey.isBlank() || !queriedNumbers.add(queryKey)) {
+                        continue
+                    }
+
+                    val uri =
+                        Uri.withAppendedPath(
+                            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                            Uri.encode(candidate),
+                        )
+
+                    val name =
+                        contentResolver
+                            .query(
+                                uri,
+                                arrayOf(
+                                    ContactsContract.PhoneLookup.DISPLAY_NAME,
+                                ),
+                                null,
+                                null,
+                                null,
+                            )?.use { cursor ->
+
+                                if (cursor.moveToFirst()) {
+                                    cursor.getString(0)
+                                } else {
+                                    null
+                                }
+                            }
+
+                    if (!name.isNullOrBlank()) {
+                        result[phoneNumber] = name
+                        break
+                    }
+                }
+            }
+
+        return result
     }
 
     // Room nesnesini Flutter'a aktarılabilir Map'e dönüştür

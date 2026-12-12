@@ -53,33 +53,33 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _loadData() async {
-  try {
-    final results = await Future.wait([
-      CallBlockerService.getRules(),
-      CallBlockerService.getBlockedCalls(),
-      CallBlockerService.getAllowedNumbers(),
-    ]);
+    try {
+      final results = await Future.wait([
+        CallBlockerService.getRules(),
+        CallBlockerService.getBlockedCalls(),
+        CallBlockerService.getAllowedNumbers(),
+      ]);
 
-    final rules = results[0];
-    final blockedCalls = results[1];
-    final allowedNumbers = results[2];
+      final rules = results[0];
+      final blockedCalls = results[1];
+      final allowedNumbers = results[2];
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _ruleCount = rules.length;
-      _blockedCallCount = blockedCalls.length;
-      _allowedNumberCount = allowedNumbers.length;
-      _loading = false;
-    });
-  } catch (e) {
-    if (!mounted) return;
+      setState(() {
+        _ruleCount = rules.length;
+        _blockedCallCount = blockedCalls.length;
+        _allowedNumberCount = allowedNumbers.length;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
 
-    setState(() => _loading = false);
+      setState(() => _loading = false);
 
-    _showMessage('Veriler yüklenemedi: $e');
+      _showMessage('Veriler yüklenemedi: $e');
+    }
   }
-}
 
   Future<void> _checkPermissions() async {
     try {
@@ -577,30 +577,30 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             const SizedBox(height: 20),
 
             GridView.count(
-  crossAxisCount: 2,
-  shrinkWrap: true,
-  physics: const NeverScrollableScrollPhysics(),
-  crossAxisSpacing: 12,
-  mainAxisSpacing: 12,
-  childAspectRatio: 1.25,
-  children: [
-    _StatCard(
-      icon: Icons.shield,
-      title: 'Engelleme kuralları',
-      value: _loading ? '...' : '$_ruleCount',
-    ),
-    _StatCard(
-      icon: Icons.phone_disabled,
-      title: 'Engellenen aramalar',
-      value: _loading ? '...' : '$_blockedCallCount',
-    ),
-    _StatCard(
-      icon: Icons.verified_user,
-      title: 'İzin verilen numaralar',
-      value: _loading ? '...' : '$_allowedNumberCount',
-    ),
-  ],
-),
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.1,
+              children: [
+                _StatCard(
+                  icon: Icons.shield,
+                  title: 'Engelleme kuralları',
+                  value: _loading ? '...' : '$_ruleCount',
+                ),
+                _StatCard(
+                  icon: Icons.phone_disabled,
+                  title: 'Engellenen aramalar',
+                  value: _loading ? '...' : '$_blockedCallCount',
+                ),
+                _StatCard(
+                  icon: Icons.verified_user,
+                  title: 'İzin verilen numaralar',
+                  value: _loading ? '...' : '$_allowedNumberCount',
+                ),
+              ],
+            ),
 
             const SizedBox(height: 24),
 
@@ -626,34 +626,34 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
 
             Card(
-  child: ListTile(
-    leading: const Icon(
-      Icons.verified_user_outlined,
-      color: Colors.green,
-    ),
-    title: const Text('İzin verilen numaralar'),
-    subtitle: const Text(
-      'Güvenilir numaraları yönet ve engellemeden muaf tut.',
-    ),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: () async {
-      final result = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const AllowedNumbersScreen(),
-        ),
-      );
+              child: ListTile(
+                leading: const Icon(
+                  Icons.verified_user_outlined,
+                  color: Colors.green,
+                ),
+                title: const Text('İzin verilen numaralar'),
+                subtitle: const Text(
+                  'Güvenilir numaraları yönet ve engellemeden muaf tut.',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  final result = await Navigator.push<bool>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AllowedNumbersScreen(),
+                    ),
+                  );
 
-      if (!mounted) return;
+                  if (!mounted) return;
 
-      if (result == true) {
-        await _loadData();
-      } else {
-        await _loadData();
-      }
-    },
-  ),
-),
+                  if (result == true) {
+                    await _loadData();
+                  } else {
+                    await _loadData();
+                  }
+                },
+              ),
+            ),
           ],
         ),
       ),
