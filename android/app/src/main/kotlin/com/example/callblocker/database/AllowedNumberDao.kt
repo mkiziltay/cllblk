@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AllowedNumberDao {
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(number: AllowedNumber): Long
 
@@ -38,15 +37,19 @@ interface AllowedNumberDao {
     @Query("SELECT COUNT(*) FROM allowed_numbers")
     suspend fun getAllowedNumberCount(): Int
 
-    @Query("""
-        SELECT COUNT(*) FROM allowed_numbers
-        WHERE countryCode = :countryCode
-        AND numberPattern = :numberPattern
-        AND id != :excludeId
-    """)
+    @Query(
+        """
+    SELECT COUNT(*) FROM allowed_numbers
+    WHERE countryCode = :countryCode
+    AND isoCode = :isoCode
+    AND numberPattern = :numberPattern
+    AND id != :excludeId
+""",
+    )
     suspend fun findDuplicate(
         countryCode: String,
+        isoCode: String,
         numberPattern: String,
-        excludeId: Long = 0
+        excludeId: Long = 0,
     ): Int
 }

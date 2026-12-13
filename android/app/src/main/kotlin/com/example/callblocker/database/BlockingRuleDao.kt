@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BlockingRuleDao {
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(rule: BlockingRule): Long
 
@@ -40,39 +39,50 @@ interface BlockingRuleDao {
     suspend fun deleteAll()
 
     @Query("UPDATE blocking_rules SET isActive = :isActive WHERE id = :ruleId")
-    suspend fun setRuleActive(ruleId: Long, isActive: Boolean)
+    suspend fun setRuleActive(
+        ruleId: Long,
+        isActive: Boolean,
+    )
 
     @Query("SELECT COUNT(*) FROM blocking_rules")
     suspend fun getRuleCount(): Int
 
     // Aynı ülke kodu ve şablonla kayıtlı başka kural var mı?
-    @Query("""
-        SELECT COUNT(*) FROM blocking_rules
-        WHERE countryCode = :countryCode
-        AND numberPattern = :numberPattern
-        AND id != :excludeId
-    """)
+    @Query(
+        """
+    SELECT COUNT(*) FROM blocking_rules
+    WHERE countryCode = :countryCode
+    AND isoCode = :isoCode
+    AND numberPattern = :numberPattern
+    AND id != :excludeId
+""",
+    )
     suspend fun findDuplicate(
         countryCode: String,
+        isoCode: String,
         numberPattern: String,
-        excludeId: Long = 0
+        excludeId: Long = 0,
     ): Int
 
     // Birden fazla kuralın durumunu birlikte değiştir.
-    @Query("""
+    @Query(
+        """
         UPDATE blocking_rules
         SET isActive = :isActive
         WHERE id IN (:ruleIds)
-    """)
+    """,
+    )
     suspend fun setRulesActive(
         ruleIds: List<Long>,
-        isActive: Boolean
+        isActive: Boolean,
     ): Int
 
     // Birden fazla kuralı birlikte sil.
-    @Query("""
+    @Query(
+        """
         DELETE FROM blocking_rules
         WHERE id IN (:ruleIds)
-    """)
+    """,
+    )
     suspend fun deleteRules(ruleIds: List<Long>): Int
 }

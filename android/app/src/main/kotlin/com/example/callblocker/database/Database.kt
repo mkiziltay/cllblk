@@ -8,24 +8,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 object DatabaseTest {
-
     private const val TAG = "CallBlockerDB"
 
     fun runTest(context: Context) {
-
         CoroutineScope(Dispatchers.IO).launch {
-
             try {
                 val database = AppDatabase.getDatabase(context)
                 val dao = database.blockingRuleDao()
 
                 // Örnek kural oluştur
-                val testRule = BlockingRule(
-                    countryCode = "+90",
-                    numberPattern = "0850*******",
-                    description = "Test engelleme kuralı",
-                    isActive = true
-                )
+                val testRule =
+                    BlockingRule(
+                        countryCode = "+90",
+                        isoCode = "TR",
+                        numberPattern = "0850*******",
+                        description = "Test engelleme kuralı",
+                        isActive = true,
+                    )
 
                 // Veritabanına kaydet
                 val insertedId = dao.insert(testRule)
@@ -41,9 +40,7 @@ object DatabaseTest {
                 val count = dao.getRuleCount()
 
                 Log.d(TAG, "Toplam kural sayısı: $count")
-
             } catch (e: Exception) {
-
                 Log.e(TAG, "Veritabanı testinde hata oluştu", e)
             }
         }

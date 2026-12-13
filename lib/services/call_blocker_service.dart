@@ -8,25 +8,29 @@ class CallBlockerService {
   );
 
   // Yeni kural ekle
-  static Future<int> addRule({
-    required String countryCode,
-    required String numberPattern,
-    String description = '',
-    bool isActive = true,
-  }) async {
-    final result = await _channel.invokeMethod<int>('addRule', {
-      'countryCode': countryCode,
-      'numberPattern': numberPattern,
-      'description': description,
-      'isActive': isActive,
-    });
+  
+static Future<int> addRule({
+  required String countryCode,
+  required String isoCode,
+  required String numberPattern,
+  String description = '',
+  bool isActive = true,
+}) async {
+  final result = await _channel.invokeMethod<int>('addRule', {
+    'countryCode': countryCode,
+    'isoCode': isoCode,
+    'numberPattern': numberPattern,
+    'description': description,
+    'isActive': isActive,
+  });
 
-    if (result == null) {
-      throw Exception('Kayıt ID değeri alınamadı.');
-    }
-
-    return result;
+  if (result == null) {
+    throw Exception('Kayıt ID değeri alınamadı.');
   }
+
+  return result;
+}
+
 
   // Bütün kuralları getir
   static Future<List<Map<String, dynamic>>> getRules() async {
@@ -42,23 +46,27 @@ class CallBlockerService {
   }
 
   // Kural güncelle
-  static Future<void> updateRule({
-    required int id,
-    required String countryCode,
-    required String numberPattern,
-    required String description,
-    required bool isActive,
-    required int createdAt,
-  }) async {
-    await _channel.invokeMethod('updateRule', {
-      'id': id,
-      'countryCode': countryCode,
-      'numberPattern': numberPattern,
-      'description': description,
-      'isActive': isActive,
-      'createdAt': createdAt,
-    });
-  }
+  
+static Future<void> updateRule({
+  required int id,
+  required String countryCode,
+  required String isoCode,
+  required String numberPattern,
+  required String description,
+  required bool isActive,
+  required int createdAt,
+}) async {
+  await _channel.invokeMethod('updateRule', {
+    'id': id,
+    'countryCode': countryCode,
+    'isoCode': isoCode,
+    'numberPattern': numberPattern,
+    'description': description,
+    'isActive': isActive,
+    'createdAt': createdAt,
+  });
+}
+
 
   // Kural sil
   static Future<void> deleteRule(int id) async {
@@ -112,23 +120,27 @@ class CallBlockerService {
   }
 
   // İzin verilen numara ekle
-  static Future<int> addAllowedNumber({
-    required String countryCode,
-    required String numberPattern,
-    String description = '',
-  }) async {
-    final result = await _channel.invokeMethod<int>('addAllowedNumber', {
-      'countryCode': countryCode,
-      'numberPattern': numberPattern,
-      'description': description,
-    });
+  
+static Future<int> addAllowedNumber({
+  required String countryCode,
+  required String isoCode,
+  required String numberPattern,
+  String description = '',
+}) async {
+  final result = await _channel.invokeMethod<int>('addAllowedNumber', {
+    'countryCode': countryCode,
+    'isoCode': isoCode,
+    'numberPattern': numberPattern,
+    'description': description,
+  });
 
-    if (result == null) {
-      throw Exception('Kayıt ID değeri alınamadı.');
-    }
-
-    return result;
+  if (result == null) {
+    throw Exception('Kayıt ID değeri alınamadı.');
   }
+
+  return result;
+}
+
 
   // İzin verilen numaraları getir
   static Future<List<Map<String, dynamic>>> getAllowedNumbers() async {

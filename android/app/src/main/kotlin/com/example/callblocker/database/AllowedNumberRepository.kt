@@ -23,6 +23,7 @@ class AllowedNumberRepository(
             val duplicateCount =
                 dao.findDuplicate(
                     countryCode = number.countryCode,
+                    isoCode = number.isoCode,
                     numberPattern = number.numberPattern,
                 )
 
@@ -45,6 +46,7 @@ class AllowedNumberRepository(
             val duplicateCount =
                 dao.findDuplicate(
                     countryCode = number.countryCode,
+                    isoCode = number.isoCode,
                     numberPattern = number.numberPattern,
                     excludeId = number.id,
                 )

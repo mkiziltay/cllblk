@@ -13,6 +13,7 @@ import android.telephony.SubscriptionManager
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.example.callblocker.database.AllowedNumber
 import com.example.callblocker.database.AppDatabase
 import com.example.callblocker.database.BackupJsonManager
 import com.example.callblocker.database.BlockingRule
@@ -339,6 +340,10 @@ class MainActivity : FlutterActivity() {
                                         args["countryCode"] as? String
                                             ?: throw IllegalArgumentException("Ülke kodu gerekli")
 
+                                    val isoCode =
+                                        args["isoCode"] as? String
+                                            ?: throw IllegalArgumentException("Ülke ISO kodu gerekli")
+
                                     val numberPattern =
                                         args["numberPattern"] as? String
                                             ?: throw IllegalArgumentException("Numara şablonu gerekli")
@@ -349,6 +354,7 @@ class MainActivity : FlutterActivity() {
                                     val validationError =
                                         RuleValidator.validate(
                                             countryCode,
+                                            isoCode,
                                             numberPattern,
                                         )
 
@@ -356,7 +362,12 @@ class MainActivity : FlutterActivity() {
                                         throw IllegalArgumentException(validationError)
                                     }
 
-                                    if (dao.findDuplicate(countryCode, numberPattern) > 0) {
+                                    if (dao.findDuplicate(
+                                            countryCode,
+                                            isoCode,
+                                            numberPattern,
+                                        ) > 0
+                                    ) {
                                         throw IllegalArgumentException(
                                             "Bu engelleme kuralı zaten kayıtlı.",
                                         )
@@ -365,6 +376,7 @@ class MainActivity : FlutterActivity() {
                                     dao.insert(
                                         BlockingRule(
                                             countryCode = countryCode,
+                                            isoCode = isoCode,
                                             numberPattern = numberPattern,
                                             description = description,
                                             isActive = isActive,
@@ -391,6 +403,10 @@ class MainActivity : FlutterActivity() {
                                         args["countryCode"] as? String
                                             ?: throw IllegalArgumentException("Ülke kodu gerekli")
 
+                                    val isoCode =
+                                        args["isoCode"] as? String
+                                            ?: throw IllegalArgumentException("Ülke ISO kodu gerekli")
+
                                     val numberPattern =
                                         args["numberPattern"] as? String
                                             ?: throw IllegalArgumentException("Numara şablonu gerekli")
@@ -401,6 +417,7 @@ class MainActivity : FlutterActivity() {
                                     val validationError =
                                         RuleValidator.validate(
                                             countryCode,
+                                            isoCode,
                                             numberPattern,
                                         )
 
@@ -408,7 +425,13 @@ class MainActivity : FlutterActivity() {
                                         throw IllegalArgumentException(validationError)
                                     }
 
-                                    if (dao.findDuplicate(countryCode, numberPattern, id) > 0) {
+                                    if (dao.findDuplicate(
+                                            countryCode,
+                                            isoCode,
+                                            numberPattern,
+                                            id,
+                                        ) > 0
+                                    ) {
                                         throw IllegalArgumentException(
                                             "Bu engelleme kuralı zaten kayıtlı.",
                                         )
@@ -422,6 +445,7 @@ class MainActivity : FlutterActivity() {
                                         BlockingRule(
                                             id = id,
                                             countryCode = countryCode,
+                                            isoCode = isoCode,
                                             numberPattern = numberPattern,
                                             description = description,
                                             isActive = isActive,
@@ -515,6 +539,10 @@ class MainActivity : FlutterActivity() {
                                         args["countryCode"] as? String
                                             ?: throw IllegalArgumentException("Ülke kodu gerekli")
 
+                                    val isoCode =
+                                        args["isoCode"] as? String
+                                            ?: throw IllegalArgumentException("Ülke ISO kodu gerekli")
+
                                     val numberPattern =
                                         args["numberPattern"] as? String
                                             ?: throw IllegalArgumentException("Numara şablonu gerekli")
@@ -524,6 +552,7 @@ class MainActivity : FlutterActivity() {
                                     val validationError =
                                         RuleValidator.validate(
                                             countryCode,
+                                            isoCode,
                                             numberPattern,
                                         )
 
@@ -534,6 +563,7 @@ class MainActivity : FlutterActivity() {
                                     if (
                                         allowedNumberDao.findDuplicate(
                                             countryCode,
+                                            isoCode,
                                             numberPattern,
                                         ) > 0
                                     ) {
@@ -543,8 +573,9 @@ class MainActivity : FlutterActivity() {
                                     }
 
                                     allowedNumberDao.insert(
-                                        com.example.callblocker.database.AllowedNumber(
+                                        AllowedNumber(
                                             countryCode = countryCode,
+                                            isoCode = isoCode,
                                             numberPattern = numberPattern,
                                             description = description,
                                         ),
@@ -559,6 +590,7 @@ class MainActivity : FlutterActivity() {
                                             mapOf(
                                                 "id" to number.id,
                                                 "countryCode" to number.countryCode,
+                                                "isoCode" to number.isoCode,
                                                 "numberPattern" to number.numberPattern,
                                                 "description" to number.description,
                                                 "createdAt" to number.createdAt,
@@ -1034,10 +1066,12 @@ class MainActivity : FlutterActivity() {
     }
 
     // Room nesnesini Flutter'a aktarılabilir Map'e dönüştür
+
     private fun BlockingRule.toMap(): Map<String, Any> =
         mapOf(
             "id" to id,
             "countryCode" to countryCode,
+            "isoCode" to isoCode,
             "numberPattern" to numberPattern,
             "description" to description,
             "isActive" to isActive,

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -13,12 +12,12 @@ class AllowedNumberFormScreen extends StatefulWidget {
       _AllowedNumberFormScreenState();
 }
 
-class _AllowedNumberFormScreenState
-    extends State<AllowedNumberFormScreen> {
+class _AllowedNumberFormScreenState extends State<AllowedNumberFormScreen> {
   final _patternController = TextEditingController();
   final _descriptionController = TextEditingController();
 
   String _selectedCountryCode = '+90';
+  String _selectedIsoCode = 'TR';
   bool _isSaving = false;
 
   @override
@@ -37,6 +36,10 @@ class _AllowedNumberFormScreenState
       _showMessage('Numara şablonu boş olamaz.');
       return;
     }
+    if (_selectedIsoCode.isEmpty) {
+      _showMessage('Lütfen ülke seçimini yapın.');
+      return;
+    }
 
     if (!RegExp(r'^[0-9*]+$').hasMatch(pattern)) {
       _showMessage('Yalnızca rakam ve * kullanabilirsiniz.');
@@ -53,6 +56,7 @@ class _AllowedNumberFormScreenState
     try {
       await CallBlockerService.addAllowedNumber(
         countryCode: _selectedCountryCode,
+        isoCode: _selectedIsoCode,
         numberPattern: pattern,
         description: _descriptionController.text.trim(),
       );
@@ -84,9 +88,8 @@ class _AllowedNumberFormScreenState
   void _showMessage(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -102,14 +105,13 @@ class _AllowedNumberFormScreenState
         CountryData(
           name: 'Diğer ülke',
           dialCode: _selectedCountryCode,
+          isoCode: _selectedIsoCode,
         ),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('İzin Verilen Numara Ekle'),
-      ),
+      appBar: AppBar(title: const Text('İzin Verilen Numara Ekle')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -121,16 +123,16 @@ class _AllowedNumberFormScreenState
           const SizedBox(height: 24),
 
           DropdownButtonFormField<String>(
-            initialValue: _selectedCountryCode,
+            initialValue: _selectedIsoCode,
             decoration: const InputDecoration(
               labelText: 'Ülke / Bölge',
               prefixIcon: Icon(Icons.public),
               border: OutlineInputBorder(),
             ),
             isExpanded: true,
-            items: dropdownCountries.map((country) {
+            items: supportedCountries.map((country) {
               return DropdownMenuItem<String>(
-                value: country.dialCode,
+                value: country.isoCode,
                 child: Text(
                   '${country.name} (${country.dialCode})',
                   overflow: TextOverflow.ellipsis,
@@ -140,11 +142,16 @@ class _AllowedNumberFormScreenState
             onChanged: _isSaving
                 ? null
                 : (value) {
-                    if (value != null) {
-                      setState(() {
-                        _selectedCountryCode = value;
-                      });
-                    }
+                    if (value == null) return;
+
+                    final country = supportedCountries.firstWhere(
+                      (country) => country.isoCode == value,
+                    );
+
+                    setState(() {
+                      _selectedIsoCode = country.isoCode;
+                      _selectedCountryCode = country.dialCode;
+                    });
                   },
           ),
 
@@ -152,15 +159,13 @@ class _AllowedNumberFormScreenState
 
           TextField(
             controller: _patternController,
-            keyboardType: TextInputType.number,
+            keyboardType: TextInputType.phone,
             inputFormatters: [
-              FilteringTextInputFormatter.allow(
-                RegExp(r'[0-9*]'),
-              ),
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9*]')),
             ],
             decoration: const InputDecoration(
               labelText: 'Telefon numarası şablonu',
-              hintText: '0532*******',
+              hintText: '532*******',
               prefixIcon: Icon(Icons.phone),
               border: OutlineInputBorder(),
             ),
@@ -171,9 +176,7 @@ class _AllowedNumberFormScreenState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Theme.of(context)
-                  .colorScheme
-                  .surfaceContainerHighest,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Column(
@@ -185,7 +188,7 @@ class _AllowedNumberFormScreenState
                 ),
                 SizedBox(height: 6),
                 Text('* işareti herhangi bir rakamı temsil eder.'),
-                Text('Örnek: 0532*******'),
+                Text('Örnek: 532*******'),
                 Text('Örnek: ***123****'),
                 Text('Örnek: ********5860'),
               ],
@@ -215,16 +218,10 @@ class _AllowedNumberFormScreenState
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.save),
-              label: Text(
-                _isSaving
-                    ? 'Kaydediliyor...'
-                    : 'Numarayı Kaydet',
-              ),
+              label: Text(_isSaving ? 'Kaydediliyor...' : 'Numarayı Kaydet'),
             ),
           ),
         ],

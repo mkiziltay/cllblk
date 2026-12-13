@@ -1,10 +1,16 @@
 
 package com.example.callblocker.validation
 
+import com.google.i18n.phonenumbers.NumberParseException
+import com.google.i18n.phonenumbers.PhoneNumberUtil
+
 object RuleValidator {
+
+    private val phoneUtil = PhoneNumberUtil.getInstance()
 
     fun validate(
         countryCode: String,
+        isoCode: String,
         numberPattern: String
     ): String? {
 
@@ -16,6 +22,10 @@ object RuleValidator {
             return "Geçersiz ülke kodu."
         }
 
+        if (!isoCode.matches(Regex("^[A-Z]{2}$"))) {
+            return "Geçersiz ülke ISO kodu."
+        }
+
         if (numberPattern.isBlank()) {
             return "Numara şablonu boş olamaz."
         }
@@ -24,8 +34,40 @@ object RuleValidator {
             return "Numara şablonunda yalnızca rakam ve * kullanılabilir."
         }
 
-        if (numberPattern.length < 3) {
-            return "Numara şablonu en az 3 karakter olmalıdır."
+        val possibleLengths = mutableSetOf<Int>()
+
+        for (length in 2..17) {
+            try {
+                val testNumber = phoneUtil.parse(
+                    "1".repeat(length),
+                    isoCode
+                )
+
+                val result =
+                    phoneUtil.isPossibleNumberWithReason(testNumber)
+
+                if (
+                    result == PhoneNumberUtil.ValidationResult.IS_POSSIBLE ||
+                    result == PhoneNumberUtil.ValidationResult.IS_POSSIBLE_LOCAL_ONLY
+                ) {
+                    possibleLengths.add(length)
+                }
+
+            } catch (_: NumberParseException) {
+                // Bu uzunluk için numara oluşturulamıyorsa devam et.
+            }
+        }
+
+        if (possibleLengths.isEmpty()) {
+            return "Seçilen ülke için telefon numarası uzunluğu belirlenemedi."
+        }
+
+        if (numberPattern.length !in possibleLengths) {
+            val expectedLengths = possibleLengths
+                .sorted()
+                .joinToString(" veya ")
+
+            return "Bu ülke için numara şablonu $expectedLengths karakter uzunluğunda olmalıdır."
         }
 
         return null

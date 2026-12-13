@@ -12,6 +12,8 @@ data class AllowedNumber(
 
     val countryCode: String,
 
+    val isoCode: String,
+
     val numberPattern: String,
 
     val description: String,

@@ -8,7 +8,6 @@ import org.json.JSONObject
  * CallBlocker JSON yedek dosyası oluşturma ve okuma işlemleri.
  */
 object BackupJsonCodec {
-
     private const val FORMAT_VERSION = 1
     private const val APP_NAME = "CallBlocker"
 
@@ -16,7 +15,6 @@ object BackupJsonCodec {
      * Veritabanı verilerini JSON formatına dönüştürür.
      */
     fun encode(data: DatabaseBackupData): String {
-
         val root = JSONObject()
 
         root.put("formatVersion", FORMAT_VERSION)
@@ -32,6 +30,7 @@ object BackupJsonCodec {
 
             item.put("id", rule.id)
             item.put("countryCode", rule.countryCode)
+            item.put("isoCode", rule.isoCode)
             item.put("numberPattern", rule.numberPattern)
             item.put("description", rule.description)
             item.put("isActive", rule.isActive)
@@ -50,6 +49,7 @@ object BackupJsonCodec {
 
             item.put("id", number.id)
             item.put("countryCode", number.countryCode)
+            item.put("isoCode", number.isoCode)
             item.put("numberPattern", number.numberPattern)
             item.put("description", number.description)
             item.put("createdAt", number.createdAt)
@@ -70,17 +70,17 @@ object BackupJsonCodec {
 
             item.put(
                 "countryCode",
-                call.countryCode ?: JSONObject.NULL
+                call.countryCode ?: JSONObject.NULL,
             )
 
             item.put(
                 "matchedRuleId",
-                call.matchedRuleId ?: JSONObject.NULL
+                call.matchedRuleId ?: JSONObject.NULL,
             )
 
             item.put(
                 "matchedRuleDescription",
-                call.matchedRuleDescription
+                call.matchedRuleDescription,
             )
 
             item.put("callTimestamp", call.callTimestamp)
@@ -97,7 +97,6 @@ object BackupJsonCodec {
      * JSON yedek dosyasını okuyup doğrular.
      */
     fun decode(json: String): DatabaseBackupData {
-
         require(json.isNotBlank()) {
             "Yedek dosyası boş."
         }
@@ -126,46 +125,47 @@ object BackupJsonCodec {
         val rules = mutableListOf<BlockingRule>()
 
         for (i in 0 until rulesArray.length()) {
-
             val item = rulesArray.getJSONObject(i)
 
             rules.add(
                 BlockingRule(
-                    id = item.requiredLong("id").also {
-                        require(it > 0) { "Geçersiz kural ID." }
-                    },
+                    id =
+                        item.requiredLong("id").also {
+                            require(it > 0) { "Geçersiz kural ID." }
+                        },
                     countryCode = item.requiredString("countryCode"),
+                    isoCode = item.optionalString("isoCode") ?: "",
                     numberPattern = item.requiredString("numberPattern"),
                     description = item.requiredString("description"),
                     isActive = item.requiredBoolean("isActive"),
-                    createdAt = item.requiredLong("createdAt")
-                )
+                    createdAt = item.requiredLong("createdAt"),
+                ),
             )
         }
 
         val allowedNumbers = mutableListOf<AllowedNumber>()
 
         for (i in 0 until allowedArray.length()) {
-
             val item = allowedArray.getJSONObject(i)
 
             allowedNumbers.add(
                 AllowedNumber(
-                    id = item.requiredLong("id").also {
-                        require(it > 0) { "Geçersiz izin verilen numara ID." }
-                    },
+                    id =
+                        item.requiredLong("id").also {
+                            require(it > 0) { "Geçersiz izin verilen numara ID." }
+                        },
                     countryCode = item.requiredString("countryCode"),
+                    isoCode = item.optionalString("isoCode") ?: "",
                     numberPattern = item.requiredString("numberPattern"),
                     description = item.requiredString("description"),
-                    createdAt = item.requiredLong("createdAt")
-                )
+                    createdAt = item.requiredLong("createdAt"),
+                ),
             )
         }
 
         val blockedCalls = mutableListOf<BlockedCall>()
 
         for (i in 0 until callsArray.length()) {
-
             val item = callsArray.getJSONObject(i)
 
             val countryCode =
@@ -176,16 +176,17 @@ object BackupJsonCodec {
 
             blockedCalls.add(
                 BlockedCall(
-                    id = item.requiredLong("id").also {
-                        require(it > 0) { "Geçersiz geçmiş kayıt ID." }
-                    },
+                    id =
+                        item.requiredLong("id").also {
+                            require(it > 0) { "Geçersiz geçmiş kayıt ID." }
+                        },
                     phoneNumber = item.requiredString("phoneNumber"),
                     countryCode = countryCode,
                     matchedRuleId = matchedRuleId,
                     matchedRuleDescription =
                         item.requiredString("matchedRuleDescription"),
-                    callTimestamp = item.requiredLong("callTimestamp")
-                )
+                    callTimestamp = item.requiredLong("callTimestamp"),
+                ),
             )
         }
 
@@ -201,19 +202,20 @@ object BackupJsonCodec {
             blockingRules = rules,
             allowedNumbers = allowedNumbers,
             blockedCalls = blockedCalls,
-            includeBlockedCalls = includeBlockedCalls
+            includeBlockedCalls = includeBlockedCalls,
         )
     }
 
-    private fun validateUniqueIds(ids: List<Long>, label: String) {
-
+    private fun validateUniqueIds(
+        ids: List<Long>,
+        label: String,
+    ) {
         require(ids.distinct().size == ids.size) {
             "Yedek dosyasında yinelenen $label ID değeri bulundu."
         }
     }
 
     private fun JSONObject.requiredString(key: String): String {
-
         require(has(key) && !isNull(key)) {
             "Eksik veya geçersiz alan: $key"
         }
@@ -228,7 +230,6 @@ object BackupJsonCodec {
     }
 
     private fun JSONObject.requiredBoolean(key: String): Boolean {
-
         require(has(key)) {
             "Eksik alan: $key"
         }
@@ -243,7 +244,6 @@ object BackupJsonCodec {
     }
 
     private fun JSONObject.requiredLong(key: String): Long {
-
         require(has(key) && !isNull(key)) {
             "Eksik sayısal alan: $key"
         }
@@ -264,7 +264,6 @@ object BackupJsonCodec {
     }
 
     private fun JSONObject.requiredInt(key: String): Int {
-
         val value = requiredLong(key)
 
         require(value in Int.MIN_VALUE..Int.MAX_VALUE) {
@@ -275,7 +274,6 @@ object BackupJsonCodec {
     }
 
     private fun JSONObject.optionalString(key: String): String? {
-
         if (!has(key) || isNull(key)) {
             return null
         }
@@ -290,7 +288,6 @@ object BackupJsonCodec {
     }
 
     private fun JSONObject.optionalLong(key: String): Long? {
-
         if (!has(key) || isNull(key)) {
             return null
         }
@@ -299,7 +296,6 @@ object BackupJsonCodec {
     }
 
     private fun JSONObject.requiredArray(key: String): JSONArray {
-
         require(has(key) && !isNull(key)) {
             "Eksik liste alanı: $key"
         }

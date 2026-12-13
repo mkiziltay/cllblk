@@ -10,12 +10,14 @@ import java.security.MessageDigest
  * CallBlocker JSON yedekleme ve doğrulama yöneticisi.
  */
 object BackupJsonManager {
-    private const val CURRENT_FORMAT_VERSION = 2
+
+    private const val CURRENT_FORMAT_VERSION = 3
 
     /**
      * Veritabanı yedeğini JSON metnine dönüştürür.
      */
     fun toJson(data: DatabaseBackupData): String {
+
         val json = JSONObject()
 
         json.put("formatVersion", CURRENT_FORMAT_VERSION)
@@ -23,6 +25,7 @@ object BackupJsonManager {
         json.put("createdAt", System.currentTimeMillis())
         json.put("includeBlockedCalls", data.includeBlockedCalls)
 
+        // Engelleme kuralları
         val rules = JSONArray()
 
         data.blockingRules.forEach { rule ->
@@ -31,6 +34,7 @@ object BackupJsonManager {
 
             item.put("id", rule.id)
             item.put("countryCode", rule.countryCode)
+            item.put("isoCode", rule.isoCode)
             item.put("numberPattern", rule.numberPattern)
             item.put("description", rule.description)
             item.put("isActive", rule.isActive)
@@ -41,6 +45,7 @@ object BackupJsonManager {
 
         json.put("blockingRules", rules)
 
+        // İzin verilen numaralar
         val allowedNumbers = JSONArray()
 
         data.allowedNumbers.forEach { number ->
@@ -49,6 +54,7 @@ object BackupJsonManager {
 
             item.put("id", number.id)
             item.put("countryCode", number.countryCode)
+            item.put("isoCode", number.isoCode)
             item.put("numberPattern", number.numberPattern)
             item.put("description", number.description)
             item.put("createdAt", number.createdAt)
@@ -58,9 +64,11 @@ object BackupJsonManager {
 
         json.put("allowedNumbers", allowedNumbers)
 
+        // Engellenen aramalar
         val blockedCalls = JSONArray()
 
         if (data.includeBlockedCalls) {
+
             data.blockedCalls.forEach { call ->
 
                 val item = JSONObject()
@@ -102,6 +110,7 @@ object BackupJsonManager {
      * JSON metnini doğrular ve Room nesnelerine dönüştürür.
      */
     fun fromJson(jsonText: String): DatabaseBackupData {
+
         val json =
             try {
                 JSONObject(jsonText)
@@ -121,6 +130,7 @@ object BackupJsonManager {
 
         // Format 2 ve üzeri yedeklerde checksum zorunludur.
         if (version >= 2) {
+
             val savedChecksum = json.optString("checksum", "")
 
             if (!savedChecksum.matches(Regex("^[a-f0-9]{64}$"))) {
@@ -167,15 +177,22 @@ object BackupJsonManager {
         val blockedArray =
             json.optJSONArray("blockedCalls") ?: JSONArray()
 
+        // Engelleme kurallarını oku.
         val rules = mutableListOf<BlockingRule>()
 
         for (i in 0 until rulesArray.length()) {
+
             val item = rulesArray.getJSONObject(i)
 
             val countryCode = item.getString("countryCode")
+            val isoCode = item.optString("isoCode", "")
             val numberPattern = item.getString("numberPattern")
 
-            validateRule(countryCode, numberPattern)
+            validateBackupRule(
+                countryCode,
+                isoCode,
+                numberPattern,
+            )
 
             val createdAt =
                 item.optLong(
@@ -189,6 +206,7 @@ object BackupJsonManager {
                 BlockingRule(
                     id = item.optLong("id", 0L),
                     countryCode = countryCode,
+                    isoCode = isoCode,
                     numberPattern = numberPattern,
                     description = item.optString("description", ""),
                     isActive = item.optBoolean("isActive", true),
@@ -197,15 +215,22 @@ object BackupJsonManager {
             )
         }
 
+        // İzin verilen numaraları oku.
         val allowedNumbers = mutableListOf<AllowedNumber>()
 
         for (i in 0 until allowedArray.length()) {
+
             val item = allowedArray.getJSONObject(i)
 
             val countryCode = item.getString("countryCode")
+            val isoCode = item.optString("isoCode", "")
             val numberPattern = item.getString("numberPattern")
 
-            validateRule(countryCode, numberPattern)
+            validateBackupRule(
+                countryCode,
+                isoCode,
+                numberPattern,
+            )
 
             val createdAt =
                 item.optLong(
@@ -219,6 +244,7 @@ object BackupJsonManager {
                 AllowedNumber(
                     id = item.optLong("id", 0L),
                     countryCode = countryCode,
+                    isoCode = isoCode,
                     numberPattern = numberPattern,
                     description = item.optString("description", ""),
                     createdAt = createdAt,
@@ -226,10 +252,13 @@ object BackupJsonManager {
             )
         }
 
+        // Engellenen aramaları oku.
         val blockedCalls = mutableListOf<BlockedCall>()
 
         if (includeBlockedCalls) {
+
             for (i in 0 until blockedArray.length()) {
+
                 val item = blockedArray.getJSONObject(i)
 
                 val phoneNumber = item.getString("phoneNumber")
@@ -302,15 +331,41 @@ object BackupJsonManager {
     }
 
     /**
-     * Mevcut uygulama doğrulayıcısını kullanır.
+     * Yeni yedeklerde ISO koduna göre,
+     * eski yedeklerde temel kurallara göre doğrulama yapar.
      */
-    private fun validateRule(
+    private fun validateBackupRule(
         countryCode: String,
+        isoCode: String,
         numberPattern: String,
     ) {
+
+        // Eski yedeklerde ISO kodu bulunmayabilir.
+        if (isoCode.isBlank()) {
+
+            if (!countryCode.matches(Regex("^\\+[1-9][0-9]{0,3}$"))) {
+                throw IllegalArgumentException(
+                    "Yedekte geçersiz telefon ülke kodu bulundu.",
+                )
+            }
+
+            if (
+                numberPattern.isBlank() ||
+                !numberPattern.matches(Regex("^[0-9*]+$")) ||
+                numberPattern.length < 3
+            ) {
+                throw IllegalArgumentException(
+                    "Yedekte geçersiz numara şablonu bulundu.",
+                )
+            }
+
+            return
+        }
+
         val error =
             RuleValidator.validate(
                 countryCode,
+                isoCode,
                 numberPattern,
             )
 
@@ -328,6 +383,7 @@ object BackupJsonManager {
         timestamp: Long,
         tableName: String,
     ) {
+
         if (timestamp < 0L) {
             throw IllegalArgumentException(
                 "$tableName içerisinde geçersiz zaman damgası bulundu.",
@@ -342,6 +398,7 @@ object BackupJsonManager {
         ids: List<Long>,
         tableName: String,
     ) {
+
         val existingIds = mutableSetOf<Long>()
 
         ids.forEach { id ->
@@ -361,18 +418,18 @@ object BackupJsonManager {
     }
 
     /**
- * JSON içeriğinin SHA-256 özetini hesaplar.
- */
-private fun calculateChecksum(content: String): String {
+     * JSON içeriğinin SHA-256 özetini hesaplar.
+     */
+    private fun calculateChecksum(content: String): String {
 
-    val digest = MessageDigest.getInstance("SHA-256")
+        val digest = MessageDigest.getInstance("SHA-256")
 
-    val hash = digest.digest(
-        content.toByteArray(Charsets.UTF_8)
-    )
+        val hash = digest.digest(
+            content.toByteArray(Charsets.UTF_8),
+        )
 
-    return hash.joinToString("") { byte ->
-        "%02x".format(byte.toInt() and 0xff)
+        return hash.joinToString("") { byte ->
+            "%02x".format(byte.toInt() and 0xff)
+        }
     }
-}
 }
