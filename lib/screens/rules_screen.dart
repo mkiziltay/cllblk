@@ -1,14 +1,10 @@
-
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/call_blocker_service.dart';
 import 'rule_form_screen.dart';
 
-enum RuleFilter {
-  all,
-  active,
-  inactive,
-}
+enum RuleFilter { all, active, inactive }
 
 class RulesScreen extends StatefulWidget {
   const RulesScreen({super.key});
@@ -22,13 +18,14 @@ class RulesScreenState extends State<RulesScreen> {
 
   final Set<int> _selectedIds = {};
 
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   RuleFilter _filter = RuleFilter.all;
 
   bool _loading = true;
   bool _updating = false;
+
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
 
   @override
   void initState() {
@@ -55,9 +52,7 @@ class RulesScreenState extends State<RulesScreen> {
       setState(() {
         _rules = rules;
         _selectedIds.removeWhere(
-          (id) => !rules.any(
-            (rule) => (rule['id'] as num).toInt() == id,
-          ),
+          (id) => !rules.any((rule) => (rule['id'] as num).toInt() == id),
         );
         _loading = false;
       });
@@ -65,7 +60,7 @@ class RulesScreenState extends State<RulesScreen> {
       if (!mounted) return;
 
       setState(() => _loading = false);
-      _showMessage('Kurallar yüklenemedi: $e');
+      _showMessage(l10n.rulesLoadError(e.toString()));
     }
   }
 
@@ -87,8 +82,7 @@ class RulesScreenState extends State<RulesScreen> {
         rule['description'],
       ].join(' ').toLowerCase();
 
-      final matchesSearch =
-          query.isEmpty || searchableText.contains(query);
+      final matchesSearch = query.isEmpty || searchableText.contains(query);
 
       return matchesFilter && matchesSearch;
     }).toList();
@@ -106,10 +100,7 @@ class RulesScreenState extends State<RulesScreen> {
     final oldValue = _rules[index]['isActive'] as bool;
 
     setState(() {
-      _rules[index] = {
-        ..._rules[index],
-        'isActive': value,
-      };
+      _rules[index] = {..._rules[index], 'isActive': value};
       _updating = true;
     });
 
@@ -119,13 +110,10 @@ class RulesScreenState extends State<RulesScreen> {
       if (!mounted) return;
 
       setState(() {
-        _rules[index] = {
-          ..._rules[index],
-          'isActive': oldValue,
-        };
+        _rules[index] = {..._rules[index], 'isActive': oldValue};
       });
 
-      _showMessage('Durum güncellenemedi: $e');
+      _showMessage(l10n.ruleUpdateError(e.toString()));
     } finally {
       if (mounted) {
         setState(() => _updating = false);
@@ -137,9 +125,8 @@ class RulesScreenState extends State<RulesScreen> {
     final updated = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (context) => RuleFormScreen(
-          existingRule: Map<String, dynamic>.from(rule),
-        ),
+        builder: (context) =>
+            RuleFormScreen(existingRule: Map<String, dynamic>.from(rule)),
       ),
     );
 
@@ -155,16 +142,14 @@ class RulesScreenState extends State<RulesScreen> {
       if (!mounted) return;
 
       setState(() {
-        _rules.removeWhere(
-          (rule) => (rule['id'] as num).toInt() == id,
-        );
+        _rules.removeWhere((rule) => (rule['id'] as num).toInt() == id);
         _selectedIds.remove(id);
       });
 
-      _showMessage('Kural silindi.');
+      _showMessage(l10n.ruleDeleted);
     } catch (e) {
       if (!mounted) return;
-      _showMessage('Silme başarısız: $e');
+      _showMessage(l10n.ruleDeleteError(e.toString()));
     }
   }
 
@@ -184,8 +169,7 @@ class RulesScreenState extends State<RulesScreen> {
         .toSet();
 
     setState(() {
-      if (visibleIds.isNotEmpty &&
-          visibleIds.every(_selectedIds.contains)) {
+      if (visibleIds.isNotEmpty && visibleIds.every(_selectedIds.contains)) {
         _selectedIds.removeAll(visibleIds);
       } else {
         _selectedIds.addAll(visibleIds);
@@ -217,12 +201,11 @@ class RulesScreenState extends State<RulesScreen> {
         _selectedIds.clear();
       });
 
-      _showMessage(
-        '${ids.length} kuralın durumu güncellendi.',
-      );
+      _showMessage(l10n.ruleStatusUpdated(ids.length));
     } catch (e) {
       if (!mounted) return;
-      _showMessage('Toplu güncelleme başarısız: $e');
+
+      _showMessage(l10n.bulkUpdateError(e.toString()));
       await _loadRules();
     } finally {
       if (mounted) {
@@ -240,21 +223,16 @@ class RulesScreenState extends State<RulesScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Toplu silme'),
-          content: Text(
-            '$count adet kural silinecek. '
-            'Bu işlem geri alınamaz. Devam etmek istiyor musunuz?',
-          ),
+          title: Text(l10n.bulkDelete),
+          content: Text(l10n.bulkDeleteConfirmation(count)),
           actions: [
             TextButton(
-              onPressed: () =>
-                  Navigator.pop(dialogContext, false),
-              child: const Text('Vazgeç'),
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
-              onPressed: () =>
-                  Navigator.pop(dialogContext, true),
-              child: const Text('Sil'),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.delete),
             ),
           ],
         );
@@ -274,18 +252,16 @@ class RulesScreenState extends State<RulesScreen> {
 
       setState(() {
         _rules.removeWhere(
-          (rule) =>
-              _selectedIds.contains(
-                (rule['id'] as num).toInt(),
-              ),
+          (rule) => _selectedIds.contains((rule['id'] as num).toInt()),
         );
         _selectedIds.clear();
       });
 
-      _showMessage('$count kural silindi.');
+      _showMessage(l10n.rulesDeleted(count));
     } catch (e) {
       if (!mounted) return;
-      _showMessage('Toplu silme başarısız: $e');
+
+      _showMessage(l10n.bulkDeleteError(e.toString()));
       await _loadRules();
     } finally {
       if (mounted) {
@@ -297,28 +273,18 @@ class RulesScreenState extends State<RulesScreen> {
   void _showMessage(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _buildFilter() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: SegmentedButton<RuleFilter>(
-        segments: const [
-          ButtonSegment(
-            value: RuleFilter.all,
-            label: Text('Tümü'),
-          ),
-          ButtonSegment(
-            value: RuleFilter.active,
-            label: Text('Aktif'),
-          ),
-          ButtonSegment(
-            value: RuleFilter.inactive,
-            label: Text('Pasif'),
-          ),
+        segments: [
+          ButtonSegment(value: RuleFilter.all, label: Text(l10n.all)),
+          ButtonSegment(value: RuleFilter.active, label: Text(l10n.active)),
+          ButtonSegment(value: RuleFilter.inactive, label: Text(l10n.inactive)),
         ],
         selected: {_filter},
         onSelectionChanged: (selection) {
@@ -333,8 +299,8 @@ class RulesScreenState extends State<RulesScreen> {
         .map((rule) => (rule['id'] as num).toInt())
         .toSet();
 
-    final allVisibleSelected = visibleIds.isNotEmpty &&
-        visibleIds.every(_selectedIds.contains);
+    final allVisibleSelected =
+        visibleIds.isNotEmpty && visibleIds.every(_selectedIds.contains);
 
     return Card(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -347,10 +313,8 @@ class RulesScreenState extends State<RulesScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    '${_selectedIds.length} kural seçildi',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    l10n.selectedRules(_selectedIds.length),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 TextButton(
@@ -359,7 +323,7 @@ class RulesScreenState extends State<RulesScreen> {
                       : () {
                           setState(() => _selectedIds.clear());
                         },
-                  child: const Text('Seçimi temizle'),
+                  child: Text(l10n.clearSelection),
                 ),
               ],
             ),
@@ -368,18 +332,14 @@ class RulesScreenState extends State<RulesScreen> {
               runSpacing: 8,
               children: [
                 OutlinedButton.icon(
-                  onPressed: _updating
-                      ? null
-                      : _selectAllVisible,
+                  onPressed: _updating ? null : _selectAllVisible,
                   icon: Icon(
-                    allVisibleSelected
-                        ? Icons.deselect
-                        : Icons.select_all,
+                    allVisibleSelected ? Icons.deselect : Icons.select_all,
                   ),
                   label: Text(
                     allVisibleSelected
-                        ? 'Görünenleri bırak'
-                        : 'Görünenleri seç',
+                        ? l10n.deselectVisible
+                        : l10n.selectVisible,
                   ),
                 ),
                 FilledButton.tonalIcon(
@@ -387,21 +347,21 @@ class RulesScreenState extends State<RulesScreen> {
                       ? null
                       : () => _bulkSetActive(true),
                   icon: const Icon(Icons.check_circle_outline),
-                  label: const Text('Etkinleştir'),
+                  label: Text(l10n.enable),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: _selectedIds.isEmpty || _updating
                       ? null
                       : () => _bulkSetActive(false),
                   icon: const Icon(Icons.pause_circle_outline),
-                  label: const Text('Devre dışı'),
+                  label: Text(l10n.disable),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: _selectedIds.isEmpty || _updating
                       ? null
                       : _bulkDelete,
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Sil'),
+                  label: Text(l10n.delete),
                 ),
               ],
             ),
@@ -417,12 +377,12 @@ class RulesScreenState extends State<RulesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Engelleme Kuralları'),
+        title: Text(l10n.rules),
         actions: [
           IconButton(
             onPressed: _loadRules,
             icon: const Icon(Icons.refresh),
-            tooltip: 'Yenile',
+            tooltip: l10n.refresh,
           ),
         ],
       ),
@@ -434,7 +394,7 @@ class RulesScreenState extends State<RulesScreen> {
               controller: _searchController,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Kural, numara veya açıklama ara...',
+                hintText: l10n.rulesSearchHint,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
@@ -450,102 +410,86 @@ class RulesScreenState extends State<RulesScreen> {
             ),
           ),
           _buildFilter(),
-          if (_selectedIds.isNotEmpty)
-            _buildBulkActions(),
+          if (_selectedIds.isNotEmpty) _buildBulkActions(),
           Expanded(
             child: _loading
-                ? const Center(
-                    child: CircularProgressIndicator(),
-                  )
+                ? const Center(child: CircularProgressIndicator())
                 : filteredRules.isEmpty
-                    ? Center(
-                        child: Text(
-                          _rules.isEmpty
-                              ? 'Henüz engelleme kuralı eklenmemiş.'
-                              : 'Aramanızla eşleşen kural bulunamadı.',
+                ? Center(
+                    child: Text(
+                      _rules.isEmpty ? l10n.noRulesYet : l10n.noMatchingRules,
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: filteredRules.length,
+                    itemBuilder: (context, index) {
+                      final rule = filteredRules[index];
+
+                      final id = (rule['id'] as num).toInt();
+
+                      final isActive = rule['isActive'] as bool;
+
+                      final selected = _selectedIds.contains(id);
+
+                      return Card(
+                        key: ValueKey(id),
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
                         ),
-                      )
-                    : ListView.builder(
-                        itemCount: filteredRules.length,
-                        itemBuilder: (context, index) {
-                          final rule = filteredRules[index];
-
-                          final id =
-                              (rule['id'] as num).toInt();
-
-                          final isActive =
-                              rule['isActive'] as bool;
-
-                          final selected =
-                              _selectedIds.contains(id);
-
-                          return Card(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            child: ListTile(
-                              key: ValueKey(id),
-                              onLongPress: () =>
-                                  _toggleSelection(id),
-                              onTap: _selectedIds.isNotEmpty
-                                  ? () => _toggleSelection(id)
-                                  : () => _editRule(rule),
-                              leading: _selectedIds.isNotEmpty
-                                  ? Checkbox(
-                                      value: selected,
-                                      onChanged: (_) =>
-                                          _toggleSelection(id),
-                                    )
-                                  : Icon(
-                                      isActive
-                                          ? Icons.shield
-                                          : Icons.shield_outlined,
-                                      color: isActive
-                                          ? Colors.green
-                                          : Colors.grey,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
+                          ),
+                          onLongPress: () => _toggleSelection(id),
+                          onTap: _selectedIds.isNotEmpty
+                              ? () => _toggleSelection(id)
+                              : () => _editRule(rule),
+                          leading: _selectedIds.isNotEmpty
+                              ? Checkbox(
+                                  value: selected,
+                                  onChanged: (_) => _toggleSelection(id),
+                                )
+                              : Icon(
+                                  isActive
+                                      ? Icons.shield
+                                      : Icons.shield_outlined,
+                                  color: isActive ? Colors.green : Colors.grey,
+                                ),
+                          title: Text(
+                            '${rule['countryCode']} / ${rule['numberPattern']}',
+                            softWrap: true,
+                          ),
+                          subtitle: Text(
+                            (rule['description'] as String).isEmpty
+                                ? l10n.noDescription
+                                : rule['description'] as String,
+                            softWrap: true,
+                          ),
+                          trailing: _selectedIds.isNotEmpty
+                              ? null
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Switch(
+                                      value: isActive,
+                                      onChanged: _updating
+                                          ? null
+                                          : (value) => _toggleRule(id, value),
                                     ),
-                              title: Text(
-                                '${rule['countryCode']} / '
-                                '${rule['numberPattern']}',
-                              ),
-                              subtitle: Text(
-                                (rule['description'] as String)
-                                        .isEmpty
-                                    ? 'Açıklama yok'
-                                    : rule['description'] as String,
-                              ),
-                              trailing: _selectedIds.isNotEmpty
-                                  ? null
-                                  : Row(
-                                      mainAxisSize:
-                                          MainAxisSize.min,
-                                      children: [
-                                        Switch(
-                                          value: isActive,
-                                          onChanged: _updating
-                                              ? null
-                                              : (value) =>
-                                                  _toggleRule(
-                                                    id,
-                                                    value,
-                                                  ),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                          ),
-                                          onPressed: _updating
-                                              ? null
-                                              : () =>
-                                                  _deleteRule(id),
-                                        ),
-                                      ],
+                                    IconButton(
+                                      icon: const Icon(Icons.delete_outline, color: Colors.red),
+                                      onPressed: _updating
+                                          ? null
+                                          : () => _deleteRule(id),
                                     ),
-                            ),
-                          );
-                        },
-                      ),
+                                  ],
+                                ),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

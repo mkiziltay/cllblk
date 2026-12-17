@@ -1,0 +1,259 @@
+{
+  "@@locale": "hi",
+  "appName": "CallBlocker",
+  "home": "होम",
+  "rules": "ब्लॉक करने के नियम",
+  "history": "ब्लॉक की गई कॉल",
+  "settings": "सेटिंग्स",
+  "allowedNumbers": "अनुमत नंबर",
+  "quickActions": "त्वरित कार्रवाइयाँ",
+  "addRule": "नया ब्लॉकिंग नियम जोड़ें",
+  "addRuleSubtitle": "नंबर का नया पैटर्न बनाएँ",
+  "addAllowedNumber": "नंबर जोड़ें",
+  "blockingRules": "ब्लॉक करने के नियम",
+  "blockedCalls": "ब्लॉक की गई कॉल",
+  "allowedNumbersCount": "अनुमत नंबर",
+  "refresh": "रीफ़्रेश करें",
+  "save": "सहेजें",
+  "delete": "हटाएँ",
+  "cancel": "रद्द करें",
+  "edit": "संपादित करें",
+  "search": "खोजें",
+  "all": "सभी",
+  "active": "सक्रिय",
+  "inactive": "निष्क्रिय",
+  "description": "विवरण",
+  "countryRegion": "देश / क्षेत्र",
+  "numberPattern": "नंबर पैटर्न",
+  "saveChanges": "बदलाव सहेजें",
+  "saving": "सहेजा जा रहा है...",
+  "dataManagement": "डेटा प्रबंधन",
+  "application": "एप्लिकेशन",
+  "createBackup": "बैकअप बनाएँ",
+  "restoreBackup": "बैकअप पुनर्स्थापित करें",
+  "about": "एप्लिकेशन के बारे में",
+  "navigationHome": "होम",
+  "navigationRules": "नियम",
+  "navigationHistory": "इतिहास",
+  "navigationSettings": "सेटिंग्स",
+  "permissionChecking": "अनुमतियाँ जाँची जा रही हैं...",
+  "contactsPermissionRequired": "संपर्कों की अनुमति आवश्यक है",
+  "contactsPermissionDescription": "डुअल-सिम डिवाइस पर कॉल फ़िल्टरिंग को सही ढंग से काम करने के लिए संपर्कों की अनुमति आवश्यक है।",
+  "grantContactsPermission": "संपर्कों की अनुमति दें",
+  "phonePermissionRequired": "फ़ोन स्थिति की अनुमति आवश्यक है",
+  "phonePermissionDescription": "डुअल-सिम डिवाइस पर SIM सदस्यता की जानकारी जाँचने के लिए फ़ोन स्थिति की अनुमति आवश्यक है।",
+  "grantPhonePermission": "फ़ोन स्थिति की अनुमति दें",
+  "processing": "प्रक्रिया जारी है...",
+  "blockingEnabled": "कॉल ब्लॉकिंग चालू है",
+  "blockingEnabledDescription": "संपर्कों की अनुमति और Android की कॉल स्क्रीनिंग भूमिका सक्षम हैं।",
+  "blockingNotEnabled": "कॉल ब्लॉकिंग अभी चालू नहीं है",
+  "blockingNotEnabledDescription": "संपर्कों की अनुमति मिल गई है। कॉल ब्लॉकिंग का उपयोग करने के लिए Android की कॉल स्क्रीनिंग भूमिका सक्षम करें।",
+  "enableBlocking": "कॉल ब्लॉकिंग सक्षम करें",
+  "addAllowedNumberSubtitle": "विश्वसनीय नंबर प्रबंधित करें और उन्हें ब्लॉकिंग से बाहर रखें।",
+  "contactsExplanationTitle": "संपर्कों की अनुमति आवश्यक है",
+  "contactsExplanation": "डुअल-सिम डिवाइस पर Android की कॉल स्क्रीनिंग सुविधा के साथ सही ढंग से काम करने के लिए CallBlocker को संपर्कों की अनुमति चाहिए।",
+  "continueButton": "जारी रखें",
+  "notNow": "अभी नहीं",
+  "roleExplanationTitle": "कॉल ब्लॉकिंग सक्षम करें",
+  "roleExplanation": "आने वाली कॉल को आपके ब्लॉकिंग नियमों के अनुसार जाँचने के लिए CallBlocker को Android की कॉल स्क्रीनिंग भूमिका चाहिए।",
+  "contactsPermissionGranted": "संपर्कों की अनुमति सफलतापूर्वक सक्षम कर दी गई है।",
+  "contactsPermissionDenied": "संपर्कों की अनुमति सक्षम नहीं की गई।",
+  "phonePermissionGranted": "फ़ोन स्थिति की अनुमति सफलतापूर्वक सक्षम कर दी गई है।",
+  "phonePermissionDenied": "फ़ोन स्थिति की अनुमति सक्षम नहीं की गई।",
+  "roleGranted": "कॉल स्क्रीनिंग भूमिका सफलतापूर्वक सक्षम कर दी गई है।",
+  "roleDenied": "कॉल स्क्रीनिंग भूमिका सक्षम नहीं की गई।",
+  "dataLoadError": "डेटा लोड करने में विफल",
+  "permissionCheckError": "अनुमतियाँ जाँचने में विफल",
+  "roleCheckError": "कॉल स्क्रीनिंग भूमिका जाँचने में विफल",
+  "permissionRequestError": "अनुमति का अनुरोध विफल रहा",
+  "contactsPermissionError": "संपर्कों की अनुमति प्राप्त करने में विफल",
+  "phonePermissionError": "फ़ोन स्थिति की अनुमति प्राप्त करने में विफल",
+  "rulesSearchHint": "नियम, नंबर या विवरण खोजें...",
+  "noRulesYet": "अभी तक कोई ब्लॉकिंग नियम नहीं जोड़ा गया है।",
+  "noMatchingRules": "आपकी खोज से मेल खाने वाला कोई नियम नहीं मिला।",
+  "noDescription": "कोई विवरण नहीं",
+  "selectedRules": "{count} नियम चुने गए",
+  "@selectedRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "चयन हटाएँ",
+  "selectVisible": "दिखाई देने वाले चुनें",
+  "deselectVisible": "दिखाई देने वालों का चयन हटाएँ",
+  "enable": "सक्षम करें",
+  "disable": "अक्षम करें",
+  "bulkDelete": "चयनित नियम हटाएँ",
+  "bulkDeleteConfirmation": "{count} नियम हटाए जाएँगे। यह कार्रवाई पूर्ववत नहीं की जा सकती। क्या आप जारी रखना चाहते हैं?",
+  "@bulkDeleteConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleDeleted": "नियम हटा दिया गया।",
+  "rulesDeleted": "{count} नियम हटा दिए गए।",
+  "@rulesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleStatusUpdated": "{count} नियमों की स्थिति अपडेट की गई।",
+  "@ruleStatusUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesLoadError": "नियम लोड करने में विफल: {error}",
+  "@rulesLoadError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "ruleUpdateError": "स्थिति अपडेट करने में विफल: {error}",
+  "@ruleUpdateError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "ruleDeleteError": "नियम हटाने में विफल: {error}",
+  "@ruleDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "bulkUpdateError": "एक साथ अपडेट करने में विफल: {error}",
+  "@bulkUpdateError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "bulkDeleteError": "एक साथ हटाने में विफल: {error}",
+  "@bulkDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "historyLoadError": "कॉल इतिहास लोड करने में विफल: {error}",
+  "@historyLoadError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "unknownDate": "अज्ञात तारीख",
+  "deleteCallTitle": "कॉल रिकॉर्ड हटाएँ",
+  "deleteCallConfirmation": "क्या आप इस ब्लॉक की गई कॉल का रिकॉर्ड हटाना चाहते हैं?",
+  "deleteAllHistoryTitle": "पूरा इतिहास हटाएँ",
+  "deleteAllHistoryConfirmation": "ब्लॉक की गई सभी कॉल के रिकॉर्ड स्थायी रूप से हटा दिए जाएँगे। क्या आप सुनिश्चित हैं?",
+  "callDeleted": "कॉल रिकॉर्ड हटा दिया गया।",
+  "callDeleteError": "रिकॉर्ड हटाने में विफल: {error}",
+  "@callDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "allHistoryDeleted": "कॉल का पूरा इतिहास हटा दिया गया है।",
+  "historyDeleteError": "इतिहास हटाने में विफल: {error}",
+  "@historyDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "deleteAllHistory": "पूरा इतिहास हटाएँ",
+  "retry": "पुनः प्रयास करें",
+  "noBlockedCalls": "अभी तक कोई कॉल ब्लॉक नहीं की गई है।",
+  "unknownNumber": "अज्ञात नंबर",
+  "matchedRule": "नियम: {description}",
+  "@matchedRule": {
+    "placeholders": {
+      "description": {
+        
+      }
+    }
+  },
+  "deleteRecord": "रिकॉर्ड हटाएँ",
+  "patternEmpty": "नंबर पैटर्न खाली नहीं हो सकता।",
+  "selectCountry": "कृपया एक देश चुनें।",
+  "invalidPattern": "केवल अंक और * का उपयोग किया जा सकता है।",
+  "patternTooShort": "पैटर्न में कम से कम 3 अक्षर होने चाहिए।",
+  "ruleUpdated": "नियम सफलतापूर्वक अपडेट किया गया।",
+  "ruleSaved": "नियम सफलतापूर्वक सहेजा गया।",
+  "operationFailed": "कार्रवाई पूरी नहीं की जा सकी।",
+  "unexpectedError": "अप्रत्याशित त्रुटि",
+  "editBlockingRule": "ब्लॉकिंग नियम संपादित करें",
+  "newBlockingRule": "नया ब्लॉकिंग नियम",
+  "editRuleDescription": "मौजूदा ब्लॉकिंग नियम की जानकारी संपादित करें।",
+  "createRuleDescription": "उन फ़ोन नंबरों के लिए एक पैटर्न बनाएँ जिन्हें आप ब्लॉक करना चाहते हैं।",
+  "wildcardDescription": "* चिह्न किसी भी अंक को दर्शाता है।",
+  "example": "उदाहरण",
+  "ruleDescription": "नियम का विवरण",
+  "ruleDescriptionHint": "उदाहरण: अनचाही कॉल",
+  "saveRule": "नियम सहेजें",
+  "numbersLoadError": "नंबर लोड करने में विफल",
+  "allowedNumberDeleted": "अनुमत नंबर हटा दिया गया।",
+  "numberDeleteError": "नंबर हटाने में विफल",
+  "deleteAllNumbers": "सभी नंबर हटाएँ",
+  "deleteAllNumbersConfirmation": "सभी अनुमत नंबर हटा दिए जाएँगे। यह कार्रवाई पूर्ववत नहीं की जा सकती।",
+  "deleteAll": "सभी हटाएँ",
+  "allAllowedNumbersDeleted": "सभी अनुमत नंबर हटा दिए गए हैं।",
+  "deleteNumber": "नंबर हटाएँ",
+  "deleteNumberConfirmation": "क्या आप अनुमत नंबरों की सूची से {description} हटाना चाहते हैं?",
+  "@deleteNumberConfirmation": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "noAllowedNumbers": "अभी तक कोई अनुमत नंबर नहीं है।",
+  "addTrustedNumbersDescription": "आप अपने विश्वसनीय नंबर जोड़ सकते हैं।",
+  "allowedNumber": "अनुमत नंबर",
+  "numberPatternEmpty": "नंबर पैटर्न खाली नहीं हो सकता।",
+  "countrySelectionRequired": "कृपया एक देश चुनें।",
+  "invalidNumberPattern": "केवल अंक और * का उपयोग किया जा सकता है।",
+  "numberPatternTooShort": "पैटर्न में कम से कम 3 अक्षर होने चाहिए।",
+  "allowedNumberSaved": "अनुमत नंबर सफलतापूर्वक सहेजा गया।",
+  "saveFailed": "सहेजने में विफल।",
+  "addAllowedNumberDescription": "वह फ़ोन नंबर दर्ज करें जिसे आप कॉल ब्लॉकिंग नियमों से बाहर रखना चाहते हैं।",
+  "wildcardUsage": "वाइल्डकार्ड का उपयोग",
+  "numberDescription": "नंबर का विवरण",
+  "numberDescriptionHint": "उदाहरण: परिवार, काम, महत्वपूर्ण व्यक्ति",
+  "saveNumber": "नंबर सहेजें",
+  "backupOptions": "बैकअप विकल्प",
+  "includeCallHistory": "कॉल इतिहास शामिल करें",
+  "includeCallHistoryDescription": "ब्लॉक की गई कॉल के रिकॉर्ड भी बैकअप में शामिल किए जाएँगे।",
+  "continueLabel": "जारी रखें",
+  "backupCompleted": "बैकअप सफलतापूर्वक बनाया गया।",
+  "backupCancelled": "बैकअप रद्द कर दिया गया।",
+  "backupFailed": "बैकअप बनाने में विफल",
+  "restoreBackupConfirmation": "बैकअप पुनर्स्थापित करें?",
+  "restoreBackupWarning": "मौजूदा ब्लॉकिंग नियम और अनुमत नंबर बैकअप के डेटा से बदल दिए जाएँगे। यदि बैकअप में कॉल इतिहास शामिल है, तो वह भी बदल दिया जाएगा। यह कार्रवाई पूर्ववत नहीं की जा सकती। क्या आप जारी रखना चाहते हैं?",
+  "backupRestored": "बैकअप सफलतापूर्वक पुनर्स्थापित किया गया।",
+  "restoreCancelled": "पुनर्स्थापना रद्द कर दी गई।",
+  "restoreFailed": "बैकअप पुनर्स्थापित करने में विफल",
+  "createBackupDescription": "अपने नियमों और नंबरों का बैकअप बनाएँ।",
+  "restoreBackupDescription": "पहले से बनाए गए बैकअप को पुनर्स्थापित करें।"
+}

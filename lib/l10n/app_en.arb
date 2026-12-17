@@ -1,0 +1,242 @@
+
+{
+  "@@locale": "en",
+  "appName": "CallBlocker",
+  "home": "Home",
+  "rules": "Blocking Rules",
+  "history": "Blocked Calls",
+  "settings": "Settings",
+  "allowedNumbers": "Allowed Numbers",
+  "quickActions": "Quick Actions",
+  "addRule": "Add New Blocking Rule",
+  "addRuleSubtitle": "Create a new number pattern",
+  "addAllowedNumber": "Add Number",
+  "blockingRules": "Blocking Rules",
+  "blockedCalls": "Blocked Calls",
+  "allowedNumbersCount": "Allowed Numbers",
+  "refresh": "Refresh",
+  "save": "Save",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "edit": "Edit",
+  "search": "Search",
+  "all": "All",
+  "active": "Active",
+  "inactive": "Inactive",
+  "description": "Description",
+  "countryRegion": "Country / Region",
+  "numberPattern": "Number Pattern",
+  "saveChanges": "Save Changes",
+  "saving": "Saving...",
+  "dataManagement": "DATA MANAGEMENT",
+  "application": "APPLICATION",
+  "createBackup": "Create Backup",
+  "restoreBackup": "Restore Backup",
+  "about": "About Application",
+  "navigationHome": "Home",
+  "navigationRules": "Rules",
+  "navigationHistory": "History",
+  "navigationSettings": "Settings",
+  "permissionChecking": "Checking permissions...",
+  "contactsPermissionRequired": "Contacts permission required",
+  "contactsPermissionDescription": "Contacts permission is required for call filtering to work correctly on dual-SIM devices.",
+  "grantContactsPermission": "Grant Contacts Permission",
+  "phonePermissionRequired": "Phone state permission required",
+  "phonePermissionDescription": "Phone state permission is required to check SIM subscription information on dual-SIM devices.",
+  "grantPhonePermission": "Grant Phone State Permission",
+  "processing": "Processing...",
+  "blockingEnabled": "Call blocking enabled",
+  "blockingEnabledDescription": "Contacts permission and Android call screening role are enabled.",
+  "blockingNotEnabled": "Call blocking is not enabled yet",
+  "blockingNotEnabledDescription": "Contacts permission is granted. Enable the Android call screening role to use call blocking.",
+  "enableBlocking": "Enable Call Blocking",
+  "addAllowedNumberSubtitle": "Manage trusted numbers and exempt them from blocking.",
+  "contactsExplanationTitle": "Contacts permission required",
+  "contactsExplanation": "CallBlocker needs Contacts permission to work correctly with Android's call screening mechanism on dual-SIM devices.",
+  "continueButton": "Continue",
+  "notNow": "Not now",
+  "roleExplanationTitle": "Enable call blocking",
+  "roleExplanation": "CallBlocker needs the Android call screening role to check incoming calls against your blocking rules.",
+  "contactsPermissionGranted": "Contacts permission enabled successfully.",
+  "contactsPermissionDenied": "Contacts permission was not enabled.",
+  "phonePermissionGranted": "Phone state permission enabled successfully.",
+  "phonePermissionDenied": "Phone state permission was not enabled.",
+  "roleGranted": "Call screening role enabled successfully.",
+  "roleDenied": "Call screening role was not enabled.",
+  "dataLoadError": "Failed to load data",
+  "permissionCheckError": "Failed to check permissions",
+  "roleCheckError": "Failed to check call screening role",
+  "permissionRequestError": "Permission request failed",
+  "contactsPermissionError": "Failed to obtain Contacts State permission",
+  "phonePermissionError": "Failed to obtain Phone State permission",
+  "rulesSearchHint": "Search rules, numbers or descriptions...",
+  "noRulesYet": "No blocking rules have been added yet.",
+  "noMatchingRules": "No rules matching your search were found.",
+  "noDescription": "No description",
+  "selectedRules": "{count} rules selected",
+  "@selectedRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "Clear selection",
+  "selectVisible": "Select visible",
+  "deselectVisible": "Deselect visible",
+  "enable": "Enable",
+  "disable": "Disable",
+  "bulkDelete": "Bulk Delete",
+  "bulkDeleteConfirmation": "{count} rules will be deleted. This action cannot be undone. Do you want to continue?",
+  "@bulkDeleteConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleDeleted": "Rule deleted.",
+  "rulesDeleted": "{count} rules deleted.",
+  "@rulesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleStatusUpdated": "{count} Status updated for rules.",
+  "@ruleStatusUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesLoadError": "Failed to load rules: {error}",
+  "@rulesLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "ruleUpdateError": "Failed to update status: {error}",
+  "@ruleUpdateError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "ruleDeleteError": "Failed to delete rule: {error}",
+  "@ruleDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "bulkUpdateError": "Bulk update failed: {error}",
+  "@bulkUpdateError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "bulkDeleteError": "Bulk delete failed: {error}",
+  "@bulkDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "historyLoadError": "Failed to load call history: {error}",
+  "@historyLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "unknownDate": "Unknown date",
+  "deleteCallTitle": "Delete call record",
+  "deleteCallConfirmation": "Do you want to delete this blocked call record?",
+  "deleteAllHistoryTitle": "Delete all history",
+  "deleteAllHistoryConfirmation": "All blocked call records will be permanently deleted. Are you sure?",
+  "callDeleted": "Call record deleted.",
+  "callDeleteError": "Failed to delete record: {error}",
+  "@callDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "allHistoryDeleted": "All call history has been cleared.",
+  "historyDeleteError": "Failed to clear history: {error}",
+  "@historyDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "deleteAllHistory": "Delete all history",
+  "retry": "Retry",
+  "noBlockedCalls": "There are no blocked calls yet.",
+  "unknownNumber": "Unknown number",
+  "matchedRule": "Rule: {description}",
+  "@matchedRule": {
+    "placeholders": {
+      "description": {}
+    }
+  },
+  "deleteRecord": "Delete record",
+  "patternEmpty": "Number pattern cannot be empty.",
+  "selectCountry": "Please select a country.",
+  "invalidPattern": "Only digits and * are allowed.",
+  "patternTooShort": "The pattern must contain at least 3 characters.",
+  "ruleUpdated": "Rule updated successfully.",
+  "ruleSaved": "Rule saved successfully.",
+  "operationFailed": "The operation could not be completed.",
+  "unexpectedError": "Unexpected error",
+  "editBlockingRule": "Edit Blocking Rule",
+  "newBlockingRule": "New Blocking Rule",
+  "editRuleDescription": "Edit the information of the existing blocking rule.",
+  "createRuleDescription": "Create a pattern for the phone numbers you want to block.",
+  "wildcardDescription": "The * symbol represents any digit.",
+  "example": "Example",
+  "ruleDescription": "Rule description",
+  "ruleDescriptionHint": "For example: Unwanted calls",
+  "saveRule": "Save Rule",
+  "numbersLoadError": "Failed to load numbers",
+  "allowedNumberDeleted": "Allowed number deleted.",
+  "numberDeleteError": "Failed to delete number",
+  "deleteAllNumbers": "Delete all numbers",
+  "deleteAllNumbersConfirmation": "All allowed numbers will be deleted. This action cannot be undone.",
+  "deleteAll": "Delete All",
+  "allAllowedNumbersDeleted": "All allowed numbers have been deleted.",
+  "deleteNumber": "Delete number",
+  "deleteNumberConfirmation": "Remove {description} from the allowed numbers list?",
+  "@deleteNumberConfirmation": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "noAllowedNumbers": "There are no allowed numbers yet.",
+  "addTrustedNumbersDescription": "You can add your trusted numbers.",
+  "allowedNumber": "Allowed number",
+  "numberPatternEmpty": "Number pattern cannot be empty.",
+  "countrySelectionRequired": "Please select a country.",
+  "invalidNumberPattern": "Only digits and * are allowed.",
+  "numberPatternTooShort": "Pattern must contain at least 3 characters.",
+  "allowedNumberSaved": "Allowed number saved successfully.",
+  "saveFailed": "Failed to save.",
+  "addAllowedNumberDescription": "Enter a phone number that you want to exempt from call blocking rules.",
+  "wildcardUsage": "Wildcard usage",
+  "numberDescription": "Number description",
+  "numberDescriptionHint": "Example: Family, Work, Important person",
+  "saveNumber": "Save Number",
+  "backupOptions": "Backup Options",
+  "includeCallHistory": "Include call history",
+  "includeCallHistoryDescription": "Blocked call records will also be backed up.",
+  "continueLabel": "Continue",
+  "backupCompleted": "Backup completed successfully.",
+  "backupCancelled": "Backup cancelled.",
+  "backupFailed": "Backup failed",
+  "restoreBackupConfirmation": "Restore backup?",
+  "restoreBackupWarning": "Existing blocking rules and allowed numbers will be replaced with the data in the backup. If the backup contains call history, it will also be replaced. This action cannot be undone. Do you want to continue?",
+  "backupRestored": "Backup restored successfully.",
+  "restoreCancelled": "Restore cancelled.",
+  "restoreFailed": "Restore failed",
+  "createBackupDescription": "Back up your rules and numbers.",
+  "restoreBackupDescription": "Restore a previously created backup."
+}

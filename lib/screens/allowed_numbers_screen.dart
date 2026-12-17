@@ -1,14 +1,15 @@
 
 import 'package:flutter/material.dart';
+
 import '../services/call_blocker_service.dart';
+import '../l10n/app_localizations.dart';
 import 'allowed_number_form_screen.dart';
 
 class AllowedNumbersScreen extends StatefulWidget {
   const AllowedNumbersScreen({super.key});
 
   @override
-  State<AllowedNumbersScreen> createState() =>
-      _AllowedNumbersScreenState();
+  State<AllowedNumbersScreen> createState() => _AllowedNumbersScreenState();
 }
 
 class _AllowedNumbersScreenState extends State<AllowedNumbersScreen> {
@@ -24,8 +25,7 @@ class _AllowedNumbersScreenState extends State<AllowedNumbersScreen> {
 
   Future<void> _loadNumbers() async {
     try {
-      final numbers =
-          await CallBlockerService.getAllowedNumbers();
+      final numbers = await CallBlockerService.getAllowedNumbers();
 
       if (!mounted) return;
 
@@ -37,11 +37,13 @@ class _AllowedNumbersScreenState extends State<AllowedNumbersScreen> {
       if (!mounted) return;
 
       setState(() => _loading = false);
-      _showMessage('Numaralar yüklenemedi: $e');
+      _showMessage('${AppLocalizations.of(context)!.numbersLoadError}: $e');
     }
   }
 
   Future<void> _deleteNumber(int id) async {
+    final l10n = AppLocalizations.of(context)!;
+
     try {
       await CallBlockerService.deleteAllowedNumber(id);
 
@@ -51,31 +53,31 @@ class _AllowedNumbersScreenState extends State<AllowedNumbersScreen> {
         _numbers.removeWhere((number) => number['id'] == id);
       });
 
-      _showMessage('İzin verilen numara silindi.');
+      _showMessage(l10n.allowedNumberDeleted);
     } catch (e) {
-      _showMessage('Numara silinemedi: $e');
+      if (!mounted) return;
+      _showMessage('${l10n.numberDeleteError}: $e');
     }
   }
 
   Future<void> _deleteAllNumbers() async {
+    final l10n = AppLocalizations.of(context)!;
+
     if (_numbers.isEmpty || _deletingAll) return;
 
     final approved = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tüm numaraları sil'),
-        content: const Text(
-          'İzin verilen bütün numaralar silinecek. '
-          'Bu işlem geri alınamaz.',
-        ),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.deleteAllNumbers),
+        content: Text(l10n.deleteAllNumbersConfirmation),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Vazgeç'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Tümünü Sil'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.deleteAll),
           ),
         ],
       ),
@@ -92,9 +94,10 @@ class _AllowedNumbersScreenState extends State<AllowedNumbersScreen> {
 
       setState(() => _numbers.clear());
 
-      _showMessage('Bütün izin verilen numaralar silindi.');
+      _showMessage(l10n.allAllowedNumbersDeleted);
     } catch (e) {
-      _showMessage('Numaralar silinemedi: $e');
+      if (!mounted) return;
+      _showMessage('${l10n.numberDeleteError}: $e');
     } finally {
       if (mounted) {
         setState(() => _deletingAll = false);
@@ -116,21 +119,21 @@ class _AllowedNumbersScreenState extends State<AllowedNumbersScreen> {
   }
 
   Future<void> _confirmDelete(int id, String description) async {
+    final l10n = AppLocalizations.of(context)!;
+
     final approved = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Numarayı sil'),
-        content: Text(
-          '$description izin verilenler listesinden silinsin mi?',
-        ),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.deleteNumber),
+        content: Text(l10n.deleteNumberConfirmation(description)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Vazgeç'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sil'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -151,103 +154,132 @@ class _AllowedNumbersScreenState extends State<AllowedNumbersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('İzin Verilen Numaralar'),
+        title: Text(l10n.allowedNumbers),
         actions: [
           if (_numbers.isNotEmpty)
             IconButton(
               onPressed: _deletingAll ? null : _deleteAllNumbers,
-              tooltip: 'Tümünü sil',
+              tooltip: l10n.deleteAll,
               icon: const Icon(Icons.delete_sweep_outlined),
             ),
         ],
       ),
+
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddScreen,
         icon: const Icon(Icons.add),
-        label: const Text('Numara Ekle'),
+        label: Text(l10n.addAllowedNumber),
       ),
-      body: RefreshIndicator(
-        onRefresh: _loadNumbers,
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _numbers.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: 140),
-                      Icon(
-                        Icons.contact_phone_outlined,
-                        size: 70,
-                        color: Colors.grey,
-                      ),
-                      SizedBox(height: 20),
-                      Center(
-                        child: Text(
-                          'Henüz izin verilen numara yok.',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Center(
-                        child: Text(
-                          'Güvenilir numaralarınızı ekleyebilirsiniz.',
-                        ),
-                      ),
-                    ],
+
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: RefreshIndicator(
+            onRefresh: _loadNumbers,
+            child: _loading
+                ? const Center(
+                    child: CircularProgressIndicator(),
                   )
-                : ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-                    itemCount: _numbers.length,
-                    itemBuilder: (context, index) {
-                      final number = _numbers[index];
+                : _numbers.isEmpty
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(
+                            height: MediaQuery.sizeOf(context).height * 0.12,
+                          ),
+                          const Icon(
+                            Icons.contact_phone_outlined,
+                            size: 70,
+                            color: Colors.grey,
+                          ),
+                          const SizedBox(height: 20),
+                          Center(
+                            child: Text(
+                              l10n.noAllowedNumbers,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                              ),
+                              child: Text(
+                                l10n.addTrustedNumbersDescription,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
+                        itemCount: _numbers.length,
+                        itemBuilder: (context, index) {
+                          final number = _numbers[index];
 
-                      final id = (number['id'] as num).toInt();
-                      final countryCode =
-                          number['countryCode'] as String;
-                      final pattern =
-                          number['numberPattern'] as String;
-                      final description =
-                          number['description'] as String? ?? '';
+                          final id = (number['id'] as num).toInt();
+                          final countryCode =
+                              number['countryCode'] as String;
+                          final pattern =
+                              number['numberPattern'] as String;
+                          final description =
+                              number['description'] as String? ?? '';
 
-                      return Card(
-                        child: ListTile(
-                          leading: const CircleAvatar(
-                            child: Icon(Icons.verified_user_outlined),
-                          ),
-                          title: Text(
-                            '$countryCode $pattern',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
+                          return Card(
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: 0,
+                              vertical: 4,
                             ),
-                          ),
-                          subtitle: Text(
-                            description.isEmpty
-                                ? 'İzin verilen numara'
-                                : description,
-                          ),
-                          trailing: IconButton(
-                            tooltip: 'Sil',
-                            icon: const Icon(
-                              Icons.delete_outline,
-                              color: Colors.red,
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
+                              leading: const CircleAvatar(
+                                child: Icon(Icons.verified_user_outlined),
+                              ),
+                              title: Text(
+                                '$countryCode $pattern',
+                                softWrap: true,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              subtitle: Text(
+                                description.isEmpty
+                                    ? l10n.allowedNumber
+                                    : description,
+                                softWrap: true,
+                              ),
+                              trailing: IconButton(
+                                tooltip: l10n.delete,
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.red,
+                                ),
+                                onPressed: () => _confirmDelete(
+                                  id,
+                                  description.isEmpty
+                                      ? '$countryCode $pattern'
+                                      : description,
+                                ),
+                              ),
                             ),
-                            onPressed: () => _confirmDelete(
-                              id,
-                              description.isEmpty
-                                  ? '$countryCode $pattern'
-                                  : description,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                          );
+                        },
+                      ),
+          ),
+        ),
       ),
     );
   }

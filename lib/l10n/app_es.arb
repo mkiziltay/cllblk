@@ -1,0 +1,259 @@
+{
+  "@@locale": "es",
+  "appName": "CallBlocker",
+  "home": "Inicio",
+  "rules": "Reglas de bloqueo",
+  "history": "Llamadas bloqueadas",
+  "settings": "Configuración",
+  "allowedNumbers": "Números permitidos",
+  "quickActions": "Acciones rápidas",
+  "addRule": "Agregar nueva regla de bloqueo",
+  "addRuleSubtitle": "Crear un nuevo patrón de número",
+  "addAllowedNumber": "Agregar número",
+  "blockingRules": "Reglas de bloqueo",
+  "blockedCalls": "Llamadas bloqueadas",
+  "allowedNumbersCount": "Números permitidos",
+  "refresh": "Actualizar",
+  "save": "Guardar",
+  "delete": "Eliminar",
+  "cancel": "Cancelar",
+  "edit": "Editar",
+  "search": "Buscar",
+  "all": "Todos",
+  "active": "Activo",
+  "inactive": "Inactivo",
+  "description": "Descripción",
+  "countryRegion": "País / Región",
+  "numberPattern": "Patrón de número",
+  "saveChanges": "Guardar cambios",
+  "saving": "Guardando...",
+  "dataManagement": "GESTIÓN DE DATOS",
+  "application": "APLICACIÓN",
+  "createBackup": "Crear copia de seguridad",
+  "restoreBackup": "Restaurar copia de seguridad",
+  "about": "Acerca de la aplicación",
+  "navigationHome": "Inicio",
+  "navigationRules": "Reglas",
+  "navigationHistory": "Historial",
+  "navigationSettings": "Configuración",
+  "permissionChecking": "Comprobando permisos...",
+  "contactsPermissionRequired": "Se requiere permiso para acceder a los contactos",
+  "contactsPermissionDescription": "El permiso de contactos es necesario para que el filtrado de llamadas funcione correctamente en dispositivos con doble SIM.",
+  "grantContactsPermission": "Conceder permiso de contactos",
+  "phonePermissionRequired": "Se requiere permiso de estado del teléfono",
+  "phonePermissionDescription": "El permiso de estado del teléfono es necesario para consultar la información de las suscripciones SIM en dispositivos con doble SIM.",
+  "grantPhonePermission": "Conceder permiso de estado del teléfono",
+  "processing": "Procesando...",
+  "blockingEnabled": "Bloqueo de llamadas activado",
+  "blockingEnabledDescription": "El permiso de contactos y el rol de identificación de llamadas de Android están habilitados.",
+  "blockingNotEnabled": "El bloqueo de llamadas aún no está activado",
+  "blockingNotEnabledDescription": "Se ha concedido el permiso de contactos. Activa el rol de filtrado de llamadas de Android para utilizar el bloqueo de llamadas.",
+  "enableBlocking": "Activar bloqueo de llamadas",
+  "addAllowedNumberSubtitle": "Administra los números de confianza y exclúyelos del bloqueo.",
+  "contactsExplanationTitle": "Se requiere permiso de contactos",
+  "contactsExplanation": "CallBlocker necesita permiso de contactos para funcionar correctamente con el mecanismo de filtrado de llamadas de Android en dispositivos con doble SIM.",
+  "continueButton": "Continuar",
+  "notNow": "Ahora no",
+  "roleExplanationTitle": "Activar bloqueo de llamadas",
+  "roleExplanation": "CallBlocker necesita el rol de filtrado de llamadas de Android para comprobar las llamadas entrantes según tus reglas de bloqueo.",
+  "contactsPermissionGranted": "El permiso de contactos se ha habilitado correctamente.",
+  "contactsPermissionDenied": "No se ha habilitado el permiso de contactos.",
+  "phonePermissionGranted": "El permiso de estado del teléfono se ha habilitado correctamente.",
+  "phonePermissionDenied": "No se ha habilitado el permiso de estado del teléfono.",
+  "roleGranted": "El rol de filtrado de llamadas se ha habilitado correctamente.",
+  "roleDenied": "No se ha habilitado el rol de filtrado de llamadas.",
+  "dataLoadError": "No se pudieron cargar los datos",
+  "permissionCheckError": "No se pudieron comprobar los permisos",
+  "roleCheckError": "No se pudo comprobar el rol de filtrado de llamadas",
+  "permissionRequestError": "No se pudo solicitar el permiso",
+  "contactsPermissionError": "No se pudo obtener el permiso de contactos",
+  "phonePermissionError": "No se pudo obtener el permiso de estado del teléfono",
+  "rulesSearchHint": "Buscar reglas, números o descripciones...",
+  "noRulesYet": "Todavía no se ha agregado ninguna regla de bloqueo.",
+  "noMatchingRules": "No se encontraron reglas que coincidan con tu búsqueda.",
+  "noDescription": "Sin descripción",
+  "selectedRules": "{count} reglas seleccionadas",
+  "@selectedRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "Borrar selección",
+  "selectVisible": "Seleccionar visibles",
+  "deselectVisible": "Deseleccionar visibles",
+  "enable": "Activar",
+  "disable": "Desactivar",
+  "bulkDelete": "Eliminar seleccionadas",
+  "bulkDeleteConfirmation": "Se eliminarán {count} reglas. Esta acción no se puede deshacer. ¿Deseas continuar?",
+  "@bulkDeleteConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleDeleted": "Regla eliminada.",
+  "rulesDeleted": "{count} reglas eliminadas.",
+  "@rulesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleStatusUpdated": "Se actualizó el estado de {count} reglas.",
+  "@ruleStatusUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesLoadError": "No se pudieron cargar las reglas: {error}",
+  "@rulesLoadError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "ruleUpdateError": "No se pudo actualizar el estado: {error}",
+  "@ruleUpdateError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "ruleDeleteError": "No se pudo eliminar la regla: {error}",
+  "@ruleDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "bulkUpdateError": "No se pudo realizar la actualización masiva: {error}",
+  "@bulkUpdateError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "bulkDeleteError": "No se pudieron eliminar las reglas seleccionadas: {error}",
+  "@bulkDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "historyLoadError": "No se pudo cargar el historial de llamadas: {error}",
+  "@historyLoadError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "unknownDate": "Fecha desconocida",
+  "deleteCallTitle": "Eliminar registro de llamada",
+  "deleteCallConfirmation": "¿Deseas eliminar este registro de llamada bloqueada?",
+  "deleteAllHistoryTitle": "Eliminar todo el historial",
+  "deleteAllHistoryConfirmation": "Todos los registros de llamadas bloqueadas se eliminarán permanentemente. ¿Estás seguro?",
+  "callDeleted": "Registro de llamada eliminado.",
+  "callDeleteError": "No se pudo eliminar el registro: {error}",
+  "@callDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "allHistoryDeleted": "Se ha borrado todo el historial de llamadas.",
+  "historyDeleteError": "No se pudo borrar el historial: {error}",
+  "@historyDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "deleteAllHistory": "Eliminar todo el historial",
+  "retry": "Reintentar",
+  "noBlockedCalls": "Todavía no hay llamadas bloqueadas.",
+  "unknownNumber": "Número desconocido",
+  "matchedRule": "Regla: {description}",
+  "@matchedRule": {
+    "placeholders": {
+      "description": {
+        
+      }
+    }
+  },
+  "deleteRecord": "Eliminar registro",
+  "patternEmpty": "El patrón de número no puede estar vacío.",
+  "selectCountry": "Selecciona un país.",
+  "invalidPattern": "Solo se permiten dígitos y el símbolo *.",
+  "patternTooShort": "El patrón debe contener al menos 3 caracteres.",
+  "ruleUpdated": "La regla se ha actualizado correctamente.",
+  "ruleSaved": "La regla se ha guardado correctamente.",
+  "operationFailed": "No se pudo completar la operación.",
+  "unexpectedError": "Error inesperado",
+  "editBlockingRule": "Editar regla de bloqueo",
+  "newBlockingRule": "Nueva regla de bloqueo",
+  "editRuleDescription": "Edita la información de la regla de bloqueo existente.",
+  "createRuleDescription": "Crea un patrón para los números de teléfono que deseas bloquear.",
+  "wildcardDescription": "El símbolo * representa cualquier dígito.",
+  "example": "Ejemplo",
+  "ruleDescription": "Descripción de la regla",
+  "ruleDescriptionHint": "Por ejemplo: Llamadas no deseadas",
+  "saveRule": "Guardar regla",
+  "numbersLoadError": "No se pudieron cargar los números",
+  "allowedNumberDeleted": "Número permitido eliminado.",
+  "numberDeleteError": "No se pudo eliminar el número",
+  "deleteAllNumbers": "Eliminar todos los números",
+  "deleteAllNumbersConfirmation": "Se eliminarán todos los números permitidos. Esta acción no se puede deshacer.",
+  "deleteAll": "Eliminar todo",
+  "allAllowedNumbersDeleted": "Se han eliminado todos los números permitidos.",
+  "deleteNumber": "Eliminar número",
+  "deleteNumberConfirmation": "¿Deseas eliminar {description} de la lista de números permitidos?",
+  "@deleteNumberConfirmation": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "noAllowedNumbers": "Todavía no hay números permitidos.",
+  "addTrustedNumbersDescription": "Puedes agregar tus números de confianza.",
+  "allowedNumber": "Número permitido",
+  "numberPatternEmpty": "El patrón de número no puede estar vacío.",
+  "countrySelectionRequired": "Selecciona un país.",
+  "invalidNumberPattern": "Solo se permiten dígitos y el símbolo *.",
+  "numberPatternTooShort": "El patrón debe contener al menos 3 caracteres.",
+  "allowedNumberSaved": "El número permitido se ha guardado correctamente.",
+  "saveFailed": "No se pudo guardar.",
+  "addAllowedNumberDescription": "Introduce un número de teléfono que deseas excluir de las reglas de bloqueo de llamadas.",
+  "wildcardUsage": "Uso del comodín",
+  "numberDescription": "Descripción del número",
+  "numberDescriptionHint": "Ejemplo: Familia, Trabajo, Persona importante",
+  "saveNumber": "Guardar número",
+  "backupOptions": "Opciones de copia de seguridad",
+  "includeCallHistory": "Incluir historial de llamadas",
+  "includeCallHistoryDescription": "También se incluirán en la copia de seguridad los registros de llamadas bloqueadas.",
+  "continueLabel": "Continuar",
+  "backupCompleted": "Copia de seguridad creada correctamente.",
+  "backupCancelled": "Se canceló la copia de seguridad.",
+  "backupFailed": "Error al crear la copia de seguridad",
+  "restoreBackupConfirmation": "¿Restaurar copia de seguridad?",
+  "restoreBackupWarning": "Las reglas de bloqueo y los números permitidos existentes se reemplazarán por los datos de la copia de seguridad. Si la copia incluye el historial de llamadas, también se reemplazará. Esta acción no se puede deshacer. ¿Deseas continuar?",
+  "backupRestored": "Copia de seguridad restaurada correctamente.",
+  "restoreCancelled": "Se canceló la restauración.",
+  "restoreFailed": "Error al restaurar la copia de seguridad",
+  "createBackupDescription": "Crea una copia de seguridad de tus reglas y números.",
+  "restoreBackupDescription": "Restaura una copia de seguridad creada anteriormente."
+}

@@ -1,0 +1,242 @@
+
+{
+  "@@locale": "de",
+  "appName": "CallBlocker",
+  "home": "Startseite",
+  "rules": "Sperrregeln",
+  "history": "Blockierte Anrufe",
+  "settings": "Einstellungen",
+  "allowedNumbers": "Erlaubte Nummern",
+  "quickActions": "Schnellaktionen",
+  "addRule": "Neue Sperrregel hinzufügen",
+  "addRuleSubtitle": "Neues Nummernmuster erstellen",
+  "addAllowedNumber": "Nummer hinzufügen",
+  "blockingRules": "Sperrregeln",
+  "blockedCalls": "Blockierte Anrufe",
+  "allowedNumbersCount": "Erlaubte Nummern",
+  "refresh": "Aktualisieren",
+  "save": "Speichern",
+  "delete": "Löschen",
+  "cancel": "Abbrechen",
+  "edit": "Bearbeiten",
+  "search": "Suchen",
+  "all": "Alle",
+  "active": "Aktiv",
+  "inactive": "Inaktiv",
+  "description": "Beschreibung",
+  "countryRegion": "Land / Region",
+  "numberPattern": "Nummernmuster",
+  "saveChanges": "Änderungen speichern",
+  "saving": "Wird gespeichert...",
+  "dataManagement": "DATENVERWALTUNG",
+  "application": "ANWENDUNG",
+  "createBackup": "Backup erstellen",
+  "restoreBackup": "Backup wiederherstellen",
+  "about": "Über die Anwendung",
+  "navigationHome": "Startseite",
+  "navigationRules": "Regeln",
+  "navigationHistory": "Verlauf",
+  "navigationSettings": "Einstellungen",
+  "permissionChecking": "Berechtigungen werden überprüft...",
+  "contactsPermissionRequired": "Kontakte-Berechtigung erforderlich",
+  "contactsPermissionDescription": "Damit die Anruffilterung auf Dual-SIM-Geräten korrekt funktioniert, müssen Sie den Zugriff auf Ihre Kontakte erlauben.",
+  "grantContactsPermission": "Kontakte-Berechtigung erteilen",
+  "phonePermissionRequired": "Telefonstatus-Berechtigung erforderlich",
+  "phonePermissionDescription": "Um SIM-Abonnementinformationen auf Dual-SIM-Geräten zu überprüfen, müssen Sie den Zugriff auf den Telefonstatus erlauben.",
+  "grantPhonePermission": "Telefonstatus-Berechtigung erteilen",
+  "processing": "Wird verarbeitet...",
+  "blockingEnabled": "Anrufsperre aktiviert",
+  "blockingEnabledDescription": "Kontakte-Berechtigung und Android-Anruffilterrolle sind aktiviert.",
+  "blockingNotEnabled": "Anrufsperre ist noch nicht aktiviert",
+  "blockingNotEnabledDescription": "Die Kontakte-Berechtigung wurde erteilt. Aktivieren Sie die Android-Anruffilterrolle, um die Anrufsperre zu verwenden.",
+  "enableBlocking": "Anrufsperre aktivieren",
+  "addAllowedNumberSubtitle": "Verwalten Sie vertrauenswürdige Nummern und nehmen Sie sie von der Sperre aus.",
+  "contactsExplanationTitle": "Kontakte-Berechtigung erforderlich",
+  "contactsExplanation": "CallBlocker benötigt die Kontakte-Berechtigung, damit die Anruffilterung auf Dual-SIM-Geräten korrekt funktioniert.",
+  "continueButton": "Weiter",
+  "notNow": "Nicht jetzt",
+  "roleExplanationTitle": "Anrufsperre aktivieren",
+  "roleExplanation": "CallBlocker benötigt die Android-Anruffilterrolle, um eingehende Anrufe anhand Ihrer Sperrregeln zu überprüfen.",
+  "contactsPermissionGranted": "Kontakte-Berechtigung erfolgreich erteilt.",
+  "contactsPermissionDenied": "Kontakte-Berechtigung wurde nicht erteilt.",
+  "phonePermissionGranted": "Telefonstatus-Berechtigung erfolgreich erteilt.",
+  "phonePermissionDenied": "Telefonstatus-Berechtigung wurde nicht erteilt.",
+  "roleGranted": "Anruffilterrolle erfolgreich aktiviert.",
+  "roleDenied": "Anruffilterrolle wurde nicht erteilt.",
+  "dataLoadError": "Daten konnten nicht geladen werden",
+  "permissionCheckError": "Berechtigungen konnten nicht überprüft werden",
+  "roleCheckError": "Anruffilterrolle konnte nicht überprüft werden",
+  "permissionRequestError": "Berechtigungsanfrage fehlgeschlagen",
+  "contactsPermissionError": "Kontakte-Berechtigung konnte nicht erteilt werden",
+  "phonePermissionError": "Telefon-Berechtigung konnte nicht erteilt werden",
+  "rulesSearchHint": "Regeln, Nummern oder Beschreibungen suchen...",
+  "noRulesYet": "Es wurden noch keine Sperrregeln hinzugefügt.",
+  "noMatchingRules": "Keine passenden Regeln gefunden.",
+  "noDescription": "Keine Beschreibung",
+  "selectedRules": "{count} Regeln ausgewählt",
+  "@selectedRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "Auswahl aufheben",
+  "selectVisible": "Sichtbare auswählen",
+  "deselectVisible": "Sichtbare abwählen",
+  "enable": "Aktivieren",
+  "disable": "Deaktivieren",
+  "bulkDelete": "Mehrere löschen",
+  "bulkDeleteConfirmation": "{count} Regeln werden gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden. Möchten Sie fortfahren?",
+  "@bulkDeleteConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleDeleted": "Regel gelöscht.",
+  "rulesDeleted": "{count} Regeln gelöscht.",
+  "@rulesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleStatusUpdated": "{count} Regelstatus aktualisiert.",
+  "@ruleStatusUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesLoadError": "Regeln konnten nicht geladen werden: {error}",
+  "@rulesLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "ruleUpdateError": "Status konnte nicht aktualisiert werden: {error}",
+  "@ruleUpdateError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "ruleDeleteError": "Regel konnte nicht gelöscht werden: {error}",
+  "@ruleDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "bulkUpdateError": "Massenaktualisierung fehlgeschlagen: {error}",
+  "@bulkUpdateError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "bulkDeleteError": "Massenlöschung fehlgeschlagen: {error}",
+  "@bulkDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "historyLoadError": "Anrufverlauf konnte nicht geladen werden: {error}",
+  "@historyLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "unknownDate": "Unbekanntes Datum",
+  "deleteCallTitle": "Anrufeintrag löschen",
+  "deleteCallConfirmation": "Möchten Sie diesen blockierten Anrufeintrag löschen?",
+  "deleteAllHistoryTitle": "Gesamten Verlauf löschen",
+  "deleteAllHistoryConfirmation": "Alle blockierten Anrufeinträge werden dauerhaft gelöscht. Sind Sie sicher?",
+  "callDeleted": "Anrufeintrag gelöscht.",
+  "callDeleteError": "Eintrag konnte nicht gelöscht werden: {error}",
+  "@callDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "allHistoryDeleted": "Der gesamte Anrufverlauf wurde gelöscht.",
+  "historyDeleteError": "Verlauf konnte nicht gelöscht werden: {error}",
+  "@historyDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "deleteAllHistory": "Gesamten Verlauf löschen",
+  "retry": "Erneut versuchen",
+  "noBlockedCalls": "Es gibt noch keine blockierten Anrufe.",
+  "unknownNumber": "Unbekannte Nummer",
+  "matchedRule": "Regel: {description}",
+  "@matchedRule": {
+    "placeholders": {
+      "description": {}
+    }
+  },
+  "deleteRecord": "Eintrag löschen",
+  "patternEmpty": "Das Nummernmuster darf nicht leer sein.",
+  "selectCountry": "Bitte wählen Sie ein Land aus.",
+  "invalidPattern": "Nur Ziffern und * sind erlaubt.",
+  "patternTooShort": "Das Muster muss mindestens 3 Zeichen enthalten.",
+  "ruleUpdated": "Regel erfolgreich aktualisiert.",
+  "ruleSaved": "Regel erfolgreich gespeichert.",
+  "operationFailed": "Der Vorgang konnte nicht abgeschlossen werden.",
+  "unexpectedError": "Unerwarteter Fehler",
+  "editBlockingRule": "Sperrregel bearbeiten",
+  "newBlockingRule": "Neue Sperrregel",
+  "editRuleDescription": "Bearbeiten Sie die Informationen der bestehenden Sperrregel.",
+  "createRuleDescription": "Erstellen Sie ein Nummernmuster für die Telefonnummern, die Sie sperren möchten.",
+  "wildcardDescription": "Das Symbol * steht für eine beliebige Ziffer.",
+  "example": "Beispiel",
+  "ruleDescription": "Regelbeschreibung",
+  "ruleDescriptionHint": "Zum Beispiel: Unerwünschte Anrufe",
+  "saveRule": "Regel speichern",
+  "numbersLoadError": "Nummern konnten nicht geladen werden",
+  "allowedNumberDeleted": "Erlaubte Nummer gelöscht.",
+  "numberDeleteError": "Nummer konnte nicht gelöscht werden",
+  "deleteAllNumbers": "Alle Nummern löschen",
+  "deleteAllNumbersConfirmation": "Alle erlaubten Nummern werden gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.",
+  "deleteAll": "Alle löschen",
+  "allAllowedNumbersDeleted": "Alle erlaubten Nummern wurden gelöscht.",
+  "deleteNumber": "Nummer löschen",
+  "deleteNumberConfirmation": "{description} aus der Liste der erlaubten Nummern entfernen?",
+  "@deleteNumberConfirmation": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "noAllowedNumbers": "Es gibt noch keine erlaubten Nummern.",
+  "addTrustedNumbersDescription": "Sie können Ihre vertrauenswürdigen Nummern hinzufügen.",
+  "allowedNumber": "Erlaubte Nummer",
+  "numberPatternEmpty": "Das Nummernmuster darf nicht leer sein.",
+  "countrySelectionRequired": "Bitte wählen Sie ein Land aus.",
+  "invalidNumberPattern": "Nur Ziffern und * sind erlaubt.",
+  "numberPatternTooShort": "Das Muster muss mindestens 3 Zeichen enthalten.",
+  "allowedNumberSaved": "Erlaubte Nummer erfolgreich gespeichert.",
+  "saveFailed": "Speichern fehlgeschlagen.",
+  "addAllowedNumberDescription": "Geben Sie eine Telefonnummer ein, die von Ihren Anrufsperrregeln ausgenommen werden soll.",
+  "wildcardUsage": "Platzhalter verwenden",
+  "numberDescription": "Nummernbeschreibung",
+  "numberDescriptionHint": "Beispiel: Familie, Arbeit, wichtige Person",
+  "saveNumber": "Nummer speichern",
+  "backupOptions": "Backup-Optionen",
+  "includeCallHistory": "Anrufverlauf einschließen",
+  "includeCallHistoryDescription": "Blockierte Anrufeinträge werden ebenfalls gesichert.",
+  "continueLabel": "Weiter",
+  "backupCompleted": "Backup erfolgreich erstellt.",
+  "backupCancelled": "Backup abgebrochen.",
+  "backupFailed": "Backup fehlgeschlagen",
+  "restoreBackupConfirmation": "Backup wiederherstellen?",
+  "restoreBackupWarning": "Bestehende Sperrregeln und erlaubte Nummern werden durch die Daten im Backup ersetzt. Wenn das Backup einen Anrufverlauf enthält, wird auch dieser ersetzt. Dieser Vorgang kann nicht rückgängig gemacht werden. Möchten Sie fortfahren?",
+  "backupRestored": "Backup erfolgreich wiederhergestellt.",
+  "restoreCancelled": "Wiederherstellung abgebrochen.",
+  "restoreFailed": "Wiederherstellung fehlgeschlagen",
+  "createBackupDescription": "Sichern Sie Ihre Regeln und Nummern.",
+  "restoreBackupDescription": "Stellen Sie ein zuvor erstelltes Backup wieder her."
+}

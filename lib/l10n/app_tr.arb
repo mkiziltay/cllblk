@@ -1,0 +1,242 @@
+
+{
+  "@@locale": "tr",
+  "appName": "CallBlocker",
+  "home": "Ana Sayfa",
+  "rules": "Engelleme Kuralları",
+  "history": "Engellenen Aramalar",
+  "settings": "Ayarlar",
+  "allowedNumbers": "İzin Verilen Numaralar",
+  "quickActions": "Hızlı İşlemler",
+  "addRule": "Yeni engelleme kuralı ekle",
+  "addRuleSubtitle": "Yeni numara şablonu oluştur",
+  "addAllowedNumber": "Numara Ekle",
+  "blockingRules": "Engelleme kuralları",
+  "blockedCalls": "Engellenen aramalar",
+  "allowedNumbersCount": "İzin verilen numaralar",
+  "refresh": "Yenile",
+  "cancel": "Vazgeç",
+  "save": "Kaydet",
+  "delete": "Sil",
+  "edit": "Düzenle",
+  "search": "Ara",
+  "all": "Tümü",
+  "active": "Aktif",
+  "inactive": "Pasif",
+  "description": "Açıklama",
+  "countryRegion": "Ülke / Bölge",
+  "numberPattern": "Numara şablonu",
+  "saveChanges": "Değişiklikleri Kaydet",
+  "saving": "Kaydediliyor...",
+  "dataManagement": "VERİ YÖNETİMİ",
+  "application": "UYGULAMA",
+  "createBackup": "Yedek oluştur",
+  "restoreBackup": "Yedeği geri yükle",
+  "about": "Uygulama hakkında",
+  "navigationHome": "Ana Sayfa",
+  "navigationRules": "Kurallar",
+  "navigationHistory": "Geçmiş",
+  "navigationSettings": "Ayarlar",
+  "permissionChecking": "İzin durumları kontrol ediliyor...",
+  "contactsPermissionRequired": "Kişiler izni gerekli",
+  "contactsPermissionDescription": "Çift SIM kartlı telefonlarda arama filtreleme hizmetinin çalışması için Kişiler iznini etkinleştirmeniz gerekiyor.",
+  "grantContactsPermission": "Kişiler İznini Etkinleştir",
+  "phonePermissionRequired": "Telefon durumu izni gerekli",
+  "phonePermissionDescription": "Çift SIM kartlı telefonlarda SIM abonelik bilgilerini kontrol edebilmek için telefon durumu iznini etkinleştirmelisiniz.",
+  "grantPhonePermission": "Telefon Durumu İznini Ver",
+  "processing": "İşlem yapılıyor...",
+  "blockingEnabled": "Arama engelleme etkin",
+  "blockingEnabledDescription": "Kişiler izni ve Android arama filtreleme rolü etkin.",
+  "blockingNotEnabled": "Engelleme henüz etkin değil",
+  "blockingNotEnabledDescription": "Kişiler izni mevcut. Arama engelleme özelliğini kullanabilmek için Android arama filtreleme rolünü etkinleştirin.",
+  "enableBlocking": "Engellemeyi Etkinleştir",
+  "addAllowedNumberSubtitle": "Güvenilir numaralarınızı yönetin ve engellemeden muaf tutun.",
+  "contactsExplanationTitle": "Kişiler izni gerekli",
+  "contactsExplanation": "CallBlocker uygulamasının çift SIM kartlı telefonlarda arama filtreleme hizmetinin doğru çalışabilmesi için Kişiler iznine ihtiyacı vardır.",
+  "continueButton": "Devam et",
+  "notNow": "Daha Sonra",
+  "roleExplanationTitle": "Arama engellemeyi etkinleştir",
+  "roleExplanation": "CallBlocker uygulamasının gelen aramaları oluşturduğunuz engelleme kurallarına göre kontrol edebilmesi için Android arama filtreleme rolüne ihtiyacı vardır.",
+  "contactsPermissionGranted": "Kişiler izni başarıyla verildi.",
+  "contactsPermissionDenied": "Kişiler izni verilmedi.",
+  "phonePermissionGranted": "Telefon durumu izni başarıyla verildi.",
+  "phonePermissionDenied": "Telefon durumu izni verilmedi.",
+  "roleGranted": "Arama filtreleme rolü etkinleştirildi.",
+  "roleDenied": "Arama filtreleme rolü etkinleştirilmedi.",
+  "dataLoadError": "Veriler yüklenemedi",
+  "permissionCheckError": "İzin durumu kontrol edilemedi",
+  "roleCheckError": "Arama filtreleme rolü kontrol edilemedi",
+  "permissionRequestError": "İzin isteği başarısız",
+  "contactsPermissionError": "Kişiler izni alınamadı",
+  "phonePermissionError": "Telefon izni alınamadı",
+  "rulesSearchHint": "Kural, numara veya açıklama ara...",
+  "noRulesYet": "Henüz engelleme kuralı eklenmemiş.",
+  "noMatchingRules": "Aramanızla eşleşen kural bulunamadı.",
+  "noDescription": "Açıklama yok",
+  "selectedRules": "{count} kural seçildi",
+  "@selectedRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "Seçimi temizle",
+  "selectVisible": "Görünenleri seç",
+  "deselectVisible": "Görünenleri bırak",
+  "enable": "Etkinleştir",
+  "disable": "Devre dışı",
+  "bulkDelete": "Toplu silme",
+  "bulkDeleteConfirmation": "{count} adet kural silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?",
+  "@bulkDeleteConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleDeleted": "Kural silindi.",
+  "rulesDeleted": "{count} kural silindi.",
+  "@rulesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleStatusUpdated": "{count} kuralın durumu güncellendi.",
+  "@ruleStatusUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesLoadError": "Kurallar yüklenemedi: {error}",
+  "@rulesLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "ruleUpdateError": "Durum güncellenemedi: {error}",
+  "@ruleUpdateError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "ruleDeleteError": "Silme başarısız: {error}",
+  "@ruleDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "bulkUpdateError": "Toplu güncelleme başarısız: {error}",
+  "@bulkUpdateError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "bulkDeleteError": "Toplu silme başarısız: {error}",
+  "@bulkDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "historyLoadError": "Arama geçmişi yüklenemedi: {error}",
+  "@historyLoadError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "unknownDate": "Tarih bilinmiyor",
+  "deleteCallTitle": "Arama kaydını sil",
+  "deleteCallConfirmation": "Bu engellenen arama kaydını silmek istiyor musunuz?",
+  "deleteAllHistoryTitle": "Bütün geçmişi sil",
+  "deleteAllHistoryConfirmation": "Engellenen bütün arama kayıtları kalıcı olarak silinecek. Emin misiniz?",
+  "callDeleted": "Arama kaydı silindi.",
+  "callDeleteError": "Kayıt silinemedi: {error}",
+  "@callDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "allHistoryDeleted": "Bütün arama geçmişi temizlendi.",
+  "historyDeleteError": "Geçmiş temizlenemedi: {error}",
+  "@historyDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "deleteAllHistory": "Bütün geçmişi sil",
+  "retry": "Tekrar Dene",
+  "noBlockedCalls": "Henüz engellenen arama bulunmuyor.",
+  "unknownNumber": "Bilinmeyen numara",
+  "matchedRule": "Kural: {description}",
+  "@matchedRule": {
+    "placeholders": {
+      "description": {}
+    }
+  },
+  "deleteRecord": "Kaydı sil",
+  "patternEmpty": "Numara şablonu boş olamaz.",
+  "selectCountry": "Lütfen ülke seçin.",
+  "invalidPattern": "Yalnızca rakam ve * kullanabilirsiniz.",
+  "patternTooShort": "Şablon en az 3 karakter olmalıdır.",
+  "ruleUpdated": "Kural başarıyla güncellendi.",
+  "ruleSaved": "Kural başarıyla kaydedildi.",
+  "operationFailed": "İşlem gerçekleştirilemedi.",
+  "unexpectedError": "Beklenmeyen hata",
+  "editBlockingRule": "Engelleme Kuralını Düzenle",
+  "newBlockingRule": "Yeni Engelleme Kuralı",
+  "editRuleDescription": "Mevcut engelleme kuralının bilgilerini düzenleyin.",
+  "createRuleDescription": "Engellemek istediğiniz telefon numarası için bir şablon oluşturun.",
+  "wildcardUsage": "Joker karakter kullanımı",
+  "wildcardDescription": "* işareti herhangi bir rakamı temsil eder.",
+  "example": "Örnek",
+  "ruleDescription": "Kural açıklaması",
+  "ruleDescriptionHint": "Örneğin: İstenmeyen çağrılar",
+  "saveRule": "Kuralı Kaydet",
+  "numbersLoadError": "Numaralar yüklenemedi",
+  "allowedNumberDeleted": "İzin verilen numara silindi.",
+  "numberDeleteError": "Numara silinemedi",
+  "deleteAllNumbers": "Tüm numaraları sil",
+  "deleteAllNumbersConfirmation": "İzin verilen bütün numaralar silinecek. Bu işlem geri alınamaz.",
+  "deleteAll": "Tümünü Sil",
+  "allAllowedNumbersDeleted": "Bütün izin verilen numaralar silindi.",
+  "deleteNumber": "Numarayı sil",
+  "deleteNumberConfirmation": "{description} izin verilenler listesinden silinsin mi?",
+  "@deleteNumberConfirmation": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "noAllowedNumbers": "Henüz izin verilen numara yok.",
+  "addTrustedNumbersDescription": "Güvenilir numaralarınızı ekleyebilirsiniz.",
+  "allowedNumber": "İzin verilen numara",
+  "numberPatternEmpty": "Numara şablonu boş olamaz.",
+  "countrySelectionRequired": "Lütfen ülke seçimini yapın.",
+  "invalidNumberPattern": "Yalnızca rakam ve * kullanabilirsiniz.",
+  "numberPatternTooShort": "Şablon en az 3 karakter olmalıdır.",
+  "allowedNumberSaved": "İzin verilen numara başarıyla kaydedildi.",
+  "saveFailed": "Kayıt gerçekleştirilemedi.",
+  "addAllowedNumberDescription": "Arama engelleme kurallarından muaf tutmak istediğiniz telefon numarasını tanımlayın.",
+  "numberDescription": "Numara açıklaması",
+  "numberDescriptionHint": "Örneğin: Aile, İş, Önemli kişi",
+  "saveNumber": "Numarayı Kaydet",
+  "backupOptions": "Yedekleme seçenekleri",
+  "includeCallHistory": "Arama geçmişini dahil et",
+  "includeCallHistoryDescription": "Engellenen arama kayıtları da yedeklenir.",
+  "continueLabel": "Devam et",
+  "backupCompleted": "Yedekleme başarıyla tamamlandı.",
+  "backupCancelled": "Yedekleme iptal edildi.",
+  "backupFailed": "Yedekleme başarısız",
+  "restoreBackupConfirmation": "Yedeği geri yükle?",
+  "restoreBackupWarning": "Mevcut engelleme kuralları ve izin verilen numaralar yedekteki verilerle değiştirilecek. Yedekte arama geçmişi varsa o da değiştirilecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?",
+  "backupRestored": "Yedek başarıyla geri yüklendi.",
+  "restoreCancelled": "Geri yükleme iptal edildi.",
+  "restoreFailed": "Geri yükleme başarısız",
+  "createBackupDescription": "Kurallarınızı ve numaralarınızı yedekleyin.",
+  "restoreBackupDescription": "Daha önce oluşturduğunuz yedeği yükleyin."
+}

@@ -369,7 +369,7 @@ class MainActivity : FlutterActivity() {
                                         ) > 0
                                     ) {
                                         throw IllegalArgumentException(
-                                            "Bu engelleme kuralı zaten kayıtlı.",
+                                            "This blocking rule is already registered.",
                                         )
                                     }
 
@@ -433,7 +433,7 @@ class MainActivity : FlutterActivity() {
                                         ) > 0
                                     ) {
                                         throw IllegalArgumentException(
-                                            "Bu engelleme kuralı zaten kayıtlı.",
+                                            "This blocking rule is already registered.",
                                         )
                                     }
 
@@ -568,7 +568,7 @@ class MainActivity : FlutterActivity() {
                                         ) > 0
                                     ) {
                                         throw IllegalArgumentException(
-                                            "Bu izin verilen numara zaten kayıtlı.",
+                                            "This allowed number is already registered.",
                                         )
                                     }
 

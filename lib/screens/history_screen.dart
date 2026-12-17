@@ -1,5 +1,6 @@
-
 import 'package:flutter/material.dart';
+
+import '../l10n/app_localizations.dart';
 import '../services/call_blocker_service.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -16,6 +17,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   bool isLoading = true;
   String? errorMessage;
 
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
+
   @override
   void initState() {
     super.initState();
@@ -23,54 +26,51 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Future<void> loadBlockedCalls() async {
-  setState(() {
-    isLoading = true;
-    errorMessage = null;
-  });
-
-  try {
-    final calls = await CallBlockerService.getBlockedCalls();
-
-    final phoneNumbers = calls
-        .map(
-          (call) => call['phoneNumber']?.toString() ?? '',
-        )
-        .where((number) => number.isNotEmpty)
-        .toSet()
-        .toList();
-
-    Map<String, String> names = {};
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
 
     try {
-      final hasPermission =
-          await CallBlockerService.hasContactsPermission();
+      final calls = await CallBlockerService.getBlockedCalls();
 
-      if (hasPermission) {
-        names = await CallBlockerService.getContactNames(phoneNumbers);
+      final phoneNumbers = calls
+          .map((call) => call['phoneNumber']?.toString() ?? '')
+          .where((number) => number.isNotEmpty)
+          .toSet()
+          .toList();
+
+      Map<String, String> names = {};
+
+      try {
+        final hasPermission = await CallBlockerService.hasContactsPermission();
+
+        if (hasPermission) {
+          names = await CallBlockerService.getContactNames(phoneNumbers);
+        }
+      } catch (_) {
+        // Rehber erişimi başarısız olsa bile geçmiş gösterilmeye devam eder.
       }
-    } catch (_) {
-      // Rehber erişimi başarısız olsa bile geçmiş gösterilmeye devam eder.
+
+      if (!mounted) return;
+
+      setState(() {
+        blockedCalls = calls;
+        contactNames = names;
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        errorMessage = l10n.historyLoadError(e.toString());
+        isLoading = false;
+      });
     }
-
-    if (!mounted) return;
-
-    setState(() {
-      blockedCalls = calls;
-      contactNames = names;
-      isLoading = false;
-    });
-  } catch (e) {
-    if (!mounted) return;
-
-    setState(() {
-      errorMessage = 'Arama geçmişi yüklenemedi: $e';
-      isLoading = false;
-    });
   }
-}
 
   String formatTimestamp(dynamic timestamp) {
-    if (timestamp == null) return 'Tarih bilinmiyor';
+    if (timestamp == null) return l10n.unknownDate;
 
     final date = DateTime.fromMillisecondsSinceEpoch(
       (timestamp as num).toInt(),
@@ -101,15 +101,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
-              child: const Text('Vazgeç'),
+              child: Text(l10n.cancel),
             ),
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
-              child: const Text(
-                'Sil',
-                style: TextStyle(color: Colors.red),
+              child: Text(
+                l10n.delete,
+                style: const TextStyle(color: Colors.red),
               ),
             ),
           ],
@@ -122,8 +122,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> deleteCall(int id) async {
     final confirmed = await confirmAction(
-      title: 'Arama kaydını sil',
-      message: 'Bu engellenen arama kaydını silmek istiyor musunuz?',
+      title: l10n.deleteCallTitle,
+      message: l10n.deleteCallConfirmation,
     );
 
     if (!confirmed || !mounted) return;
@@ -137,18 +137,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Arama kaydı silindi.'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.callDeleted)));
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Kayıt silinemedi: $e'),
-        ),
+        SnackBar(content: Text(l10n.callDeleteError(e.toString()))),
       );
     }
   }
@@ -157,9 +152,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (blockedCalls.isEmpty) return;
 
     final confirmed = await confirmAction(
-      title: 'Bütün geçmişi sil',
-      message:
-          'Engellenen bütün arama kayıtları kalıcı olarak silinecek. Emin misiniz?',
+      title: l10n.deleteAllHistoryTitle,
+      message: l10n.deleteAllHistoryConfirmation,
     );
 
     if (!confirmed || !mounted) return;
@@ -173,18 +167,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Bütün arama geçmişi temizlendi.'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.allHistoryDeleted)));
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Geçmiş temizlenemedi: $e'),
-        ),
+        SnackBar(content: Text(l10n.historyDeleteError(e.toString()))),
       );
     }
   }
@@ -193,30 +182,33 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Engellenen Aramalar'),
+        title: Text(l10n.history),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Yenile',
+            icon: const Icon(Icons.refresh, color: Colors.green),
+            tooltip: l10n.refresh,
             onPressed: loadBlockedCalls,
           ),
           if (blockedCalls.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.delete_sweep),
-              tooltip: 'Bütün geçmişi sil',
+              icon: const Icon(Icons.delete_sweep,color: Colors.red),
+              tooltip: l10n.deleteAllHistory,
               onPressed: deleteAllCalls,
             ),
         ],
       ),
-      body: _buildBody(),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: _buildBody(),
+        ),
+      ),
     );
   }
 
   Widget _buildBody() {
     if (isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (errorMessage != null) {
@@ -224,11 +216,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(errorMessage!),
+            Text(errorMessage!, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: loadBlockedCalls,
-              child: const Text('Tekrar Dene'),
+              child: Text(l10n.retry),
             ),
           ],
         ),
@@ -236,13 +228,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
 
     if (blockedCalls.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.history, size: 60, color: Colors.grey),
-            SizedBox(height: 12),
-            Text('Henüz engellenen arama bulunmuyor.'),
+            const Icon(Icons.history, size: 60, color: Colors.green),
+            const SizedBox(height: 12),
+            Text(l10n.noBlockedCalls),
           ],
         ),
       );
@@ -258,48 +250,36 @@ class _HistoryScreenState extends State<HistoryScreen> {
           final id = (call['id'] as num).toInt();
 
           final phoneNumber =
-              call['phoneNumber']?.toString() ??
-                  'Bilinmeyen numara';
+              call['phoneNumber']?.toString() ?? l10n.unknownNumber;
 
-          final description =
-              call['matchedRuleDescription']?.toString() ?? '';
+          final description = call['matchedRuleDescription']?.toString() ?? '';
 
           return Card(
-            margin: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 6,
-            ),
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: ListTile(
-              leading: const CircleAvatar(
-                child: Icon(
-                  Icons.block,
-                  color: Colors.red,
-                ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 4,
               ),
+              leading: const Icon(Icons.block, color: Colors.red),
               title: Text(
-  contactNames[phoneNumber] ?? phoneNumber,
-  style: const TextStyle(
-    fontWeight: FontWeight.bold,
-  ),
-),
+                contactNames[phoneNumber] ?? phoneNumber,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+                softWrap: true,
+              ),
               subtitle: Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    if (contactNames.containsKey(phoneNumber))
-      Text(phoneNumber),
-    const SizedBox(height: 4),
-    Text(formatTimestamp(call['callTimestamp'])),
-    if (description.isNotEmpty)
-      Text('Kural: $description'),
-  ],
-),
-              isThreeLine: description.isNotEmpty,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (contactNames.containsKey(phoneNumber)) Text(phoneNumber),
+                  const SizedBox(height: 4),
+                  Text(formatTimestamp(call['callTimestamp'])),
+                  if (description.isNotEmpty)
+                    Text(l10n.matchedRule(description), softWrap: true),
+                ],
+              ),
               trailing: IconButton(
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: Colors.red,
-                ),
-                tooltip: 'Kaydı sil',
+                icon: const Icon(Icons.delete_outline, color: Colors.red),
+                tooltip: l10n.deleteRecord,
                 onPressed: () => deleteCall(id),
               ),
             ),

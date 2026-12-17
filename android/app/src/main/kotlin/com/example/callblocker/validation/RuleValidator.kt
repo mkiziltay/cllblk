@@ -15,23 +15,23 @@ object RuleValidator {
     ): String? {
 
         if (countryCode.isBlank()) {
-            return "Ülke kodu boş olamaz."
+            return "Country code cannot be empty."
         }
 
         if (!countryCode.matches(Regex("^\\+[1-9][0-9]{0,3}$"))) {
-            return "Geçersiz ülke kodu."
+            return "Invalid country code."
         }
 
         if (!isoCode.matches(Regex("^[A-Z]{2}$"))) {
-            return "Geçersiz ülke ISO kodu."
+            return "Invalid country ISO code."
         }
 
         if (numberPattern.isBlank()) {
-            return "Numara şablonu boş olamaz."
+            return "Number template cannot be empty."
         }
 
         if (!numberPattern.matches(Regex("^[0-9*]+$"))) {
-            return "Numara şablonunda yalnızca rakam ve * kullanılabilir."
+            return "Number template can only contain digits and *."
         }
 
         val possibleLengths = mutableSetOf<Int>()
@@ -59,15 +59,15 @@ object RuleValidator {
         }
 
         if (possibleLengths.isEmpty()) {
-            return "Seçilen ülke için telefon numarası uzunluğu belirlenemedi."
+            return "The phone number length for the selected country could not be determined."
         }
 
         if (numberPattern.length !in possibleLengths) {
             val expectedLengths = possibleLengths
                 .sorted()
-                .joinToString(" veya ")
+                .joinToString(" or ")
 
-            return "Bu ülke için numara şablonu $expectedLengths karakter uzunluğunda olmalıdır."
+            return "For this country, the number template must be $expectedLengths characters long."
         }
 
         return null

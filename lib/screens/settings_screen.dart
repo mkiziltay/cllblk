@@ -1,6 +1,7 @@
-
 import 'package:callblocker/services/call_blocker_service.dart';
 import 'package:flutter/material.dart';
+
+import '../l10n/app_localizations.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -14,19 +15,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isProcessing = false;
 
   Future<void> _showBackupOptions() async {
+    final l10n = AppLocalizations.of(context)!;
+
     final includeHistory = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('Yedekleme seçenekleri'),
+              title: Text(l10n.backupOptions),
               content: CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Arama geçmişini dahil et'),
-                subtitle: const Text(
-                  'Engellenen arama kayıtları da yedeklenir.',
-                ),
+                title: Text(l10n.includeCallHistory),
+                subtitle: Text(l10n.includeCallHistoryDescription),
                 value: _includeBlockedCalls,
                 onChanged: (value) {
                   setDialogState(() {
@@ -37,16 +38,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('İptal'),
+                  child: Text(l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
-                    Navigator.pop(
-                      dialogContext,
-                      _includeBlockedCalls,
-                    );
+                    Navigator.pop(dialogContext, _includeBlockedCalls);
                   },
-                  child: const Text('Devam et'),
+                  child: Text(l10n.continueLabel),
                 ),
               ],
             );
@@ -63,22 +61,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _createBackup(bool includeHistory) async {
     setState(() => _isProcessing = true);
 
+    final l10n = AppLocalizations.of(context)!;
+
     try {
-      final success =
-          await CallBlockerService.createBackupDocument(
+      final success = await CallBlockerService.createBackupDocument(
         includeBlockedCalls: includeHistory,
       );
 
       if (!mounted) return;
 
-      if (success) {
-        _showMessage('Yedekleme başarıyla tamamlandı.');
-      } else {
-        _showMessage('Yedekleme iptal edildi.');
-      }
+      _showMessage(success ? l10n.backupCompleted : l10n.backupCancelled);
     } catch (e) {
       if (mounted) {
-        _showMessage('Yedekleme başarısız: $e');
+        _showMessage('${l10n.backupFailed}: $e');
       }
     } finally {
       if (mounted) {
@@ -87,110 +82,108 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  
-Future<void> _restoreBackup() async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Yedeği geri yükle?'),
-      content: const Text(
-        'Mevcut engelleme kuralları ve izin verilen '
-        'numaralar yedekteki verilerle değiştirilecek. '
-        'Yedekte arama geçmişi varsa o da değiştirilecek. '
-        'Bu işlem geri alınamaz. Devam etmek istiyor musunuz?',
+  Future<void> _restoreBackup() async {
+    final l10n = AppLocalizations.of(context)!;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.restoreBackupConfirmation),
+        content: Text(l10n.restoreBackupWarning),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.restoreBackup),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('İptal'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          child: const Text('Geri yükle'),
-        ),
-      ],
-    ),
-  );
-
-  if (confirmed != true || !mounted) return;
-
-  setState(() => _isProcessing = true);
-
-  try {
-    final success =
-        await CallBlockerService.restoreBackupDocument();
-
-    if (!mounted) return;
-
-    _showMessage(
-      success
-          ? 'Yedek başarıyla geri yüklendi.'
-          : 'Geri yükleme iptal edildi.',
     );
-  } catch (e) {
-    if (mounted) {
-      _showMessage('Geri yükleme başarısız: $e');
-    }
-  } finally {
-    if (mounted) {
-      setState(() => _isProcessing = false);
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isProcessing = true);
+
+    try {
+      final success = await CallBlockerService.restoreBackupDocument();
+
+      if (!mounted) return;
+
+      _showMessage(success ? l10n.backupRestored : l10n.restoreCancelled);
+    } catch (e) {
+      if (mounted) {
+        _showMessage('${l10n.restoreFailed}: $e');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isProcessing = false);
+      }
     }
   }
-}
 
   void _showMessage(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ayarlar'),
-      ),
-      body: ListView(
-        children: [
-          const ListTile(
-            title: Text(
-              'VERİ YÖNETİMİ',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
+      appBar: AppBar(title: Text(l10n.settings)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: ListView(
+            children: [
+              if (_isProcessing) const LinearProgressIndicator(),
+
+              ListTile(
+                title: Text(
+                  l10n.dataManagement,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+
+              ListTile(
+                leading: const Icon(Icons.backup_outlined),
+                title: Text(l10n.createBackup),
+                subtitle: Text(l10n.createBackupDescription),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _isProcessing ? null : _showBackupOptions,
+              ),
+
+              ListTile(
+                leading: const Icon(Icons.restore_outlined),
+                title: Text(l10n.restoreBackup),
+                subtitle: Text(l10n.restoreBackupDescription),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _isProcessing ? null : _restoreBackup,
+              ),
+
+              const Divider(),
+
+              ListTile(
+                title: Text(
+                  l10n.application,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: Text(l10n.about),
+                subtitle: const Text('CallBlocker'),
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.backup_outlined),
-            title: const Text('Yedek oluştur'),
-            subtitle: const Text(
-              'Kurallarınızı ve numaralarınızı yedekleyin.',
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _isProcessing ? null : _showBackupOptions,
-          ),
-          ListTile(
-            leading: const Icon(Icons.restore_outlined),
-            title: const Text('Yedeği geri yükle'),
-            subtitle: const Text(
-              'Daha önce oluşturduğunuz yedeği yükleyin.',
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _isProcessing ? null : _restoreBackup,
-          ),
-          const Divider(),
-          const ListTile(
-            title: Text(
-              'UYGULAMA',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-          const ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Uygulama hakkında'),
-            subtitle: Text('CallBlocker'),
-          ),
-        ],
+        ),
       ),
     );
   }

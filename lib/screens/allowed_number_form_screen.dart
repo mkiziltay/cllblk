@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/country_data.dart';
 import '../services/call_blocker_service.dart';
+import '../l10n/app_localizations.dart';
 
 class AllowedNumberFormScreen extends StatefulWidget {
   const AllowedNumberFormScreen({super.key});
@@ -30,24 +31,26 @@ class _AllowedNumberFormScreenState extends State<AllowedNumberFormScreen> {
   Future<void> _saveNumber() async {
     if (_isSaving) return;
 
+    final l10n = AppLocalizations.of(context)!;
     final pattern = _patternController.text.trim();
 
     if (pattern.isEmpty) {
-      _showMessage('Numara şablonu boş olamaz.');
+      _showMessage(l10n.numberPatternEmpty);
       return;
     }
+
     if (_selectedIsoCode.isEmpty) {
-      _showMessage('Lütfen ülke seçimini yapın.');
+      _showMessage(l10n.countrySelectionRequired);
       return;
     }
 
     if (!RegExp(r'^[0-9*]+$').hasMatch(pattern)) {
-      _showMessage('Yalnızca rakam ve * kullanabilirsiniz.');
+      _showMessage(l10n.invalidNumberPattern);
       return;
     }
 
     if (pattern.length < 3) {
-      _showMessage('Şablon en az 3 karakter olmalıdır.');
+      _showMessage(l10n.numberPatternTooShort);
       return;
     }
 
@@ -63,21 +66,18 @@ class _AllowedNumberFormScreenState extends State<AllowedNumberFormScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('İzin verilen numara başarıyla kaydedildi.'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.allowedNumberSaved)));
 
       Navigator.pop(context, true);
     } on PlatformException catch (e) {
       if (!mounted) return;
 
-      _showMessage(e.message ?? 'Kayıt gerçekleştirilemedi.');
+      _showMessage(e.message ?? l10n.saveFailed);
     } catch (e) {
       if (!mounted) return;
 
-      _showMessage('Beklenmeyen hata: $e');
+      _showMessage('${l10n.unexpectedError}: $e');
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -94,137 +94,125 @@ class _AllowedNumberFormScreenState extends State<AllowedNumberFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final seenCodes = <String>{};
-
-    final dropdownCountries = supportedCountries
-        .where((country) => seenCodes.add(country.dialCode))
-        .toList();
-
-    if (!seenCodes.contains(_selectedCountryCode)) {
-      dropdownCountries.add(
-        CountryData(
-          name: 'Diğer ülke',
-          dialCode: _selectedCountryCode,
-          isoCode: _selectedIsoCode,
-        ),
-      );
-    }
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('İzin Verilen Numara Ekle')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Text(
-            'Arama engelleme kurallarından muaf tutmak '
-            'istediğiniz telefon numarasını tanımlayın.',
-          ),
+      appBar: AppBar(title: Text(l10n.addAllowedNumber)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Text(l10n.addAllowedNumberDescription),
 
-          const SizedBox(height: 24),
+              const SizedBox(height: 24),
 
-          DropdownButtonFormField<String>(
-            initialValue: _selectedIsoCode,
-            decoration: const InputDecoration(
-              labelText: 'Ülke / Bölge',
-              prefixIcon: Icon(Icons.public),
-              border: OutlineInputBorder(),
-            ),
-            isExpanded: true,
-            items: supportedCountries.map((country) {
-              return DropdownMenuItem<String>(
-                value: country.isoCode,
-                child: Text(
-                  '${country.name} (${country.dialCode})',
-                  overflow: TextOverflow.ellipsis,
+              DropdownButtonFormField<String>(
+                initialValue: _selectedIsoCode,
+                decoration: InputDecoration(
+                  labelText: l10n.countryRegion,
+                  prefixIcon: const Icon(Icons.public),
+                  border: const OutlineInputBorder(),
                 ),
-              );
-            }).toList(),
-            onChanged: _isSaving
-                ? null
-                : (value) {
-                    if (value == null) return;
+                isExpanded: true,
+                items: supportedCountries.map((country) {
+                  return DropdownMenuItem<String>(
+                    value: country.isoCode,
+                    child: Text(
+                      '${country.name} (${country.dialCode})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }).toList(),
+                onChanged: _isSaving
+                    ? null
+                    : (value) {
+                        if (value == null) return;
 
-                    final country = supportedCountries.firstWhere(
-                      (country) => country.isoCode == value,
-                    );
+                        final country = supportedCountries.firstWhere(
+                          (country) => country.isoCode == value,
+                        );
 
-                    setState(() {
-                      _selectedIsoCode = country.isoCode;
-                      _selectedCountryCode = country.dialCode;
-                    });
-                  },
-          ),
+                        setState(() {
+                          _selectedIsoCode = country.isoCode;
+                          _selectedCountryCode = country.dialCode;
+                        });
+                      },
+              ),
 
-          const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-          TextField(
-            controller: _patternController,
-            keyboardType: TextInputType.phone,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9*]')),
+              TextField(
+                controller: _patternController,
+                keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9*]')),
+                ],
+                decoration: InputDecoration(
+                  labelText: l10n.numberPattern,
+                  hintText: '532*******',
+                  prefixIcon: const Icon(Icons.phone),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.wildcardUsage,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(l10n.wildcardDescription),
+                    const Text('532*******'),
+                    const Text('***123****'),
+                    const Text('********5860'),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextField(
+                controller: _descriptionController,
+                maxLength: 100,
+                decoration: InputDecoration(
+                  labelText: l10n.numberDescription,
+                  hintText: l10n.numberDescriptionHint,
+                  prefixIcon: const Icon(Icons.description_outlined),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              SizedBox(
+                height: 52,
+                child: ElevatedButton.icon(
+                  onPressed: _isSaving ? null : _saveNumber,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.save),
+                  label: Text(_isSaving ? l10n.saving : l10n.saveNumber),
+                ),
+              ),
             ],
-            decoration: const InputDecoration(
-              labelText: 'Telefon numarası şablonu',
-              hintText: '532*******',
-              prefixIcon: Icon(Icons.phone),
-              border: OutlineInputBorder(),
-            ),
           ),
-
-          const SizedBox(height: 12),
-
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Joker karakter kullanımı',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 6),
-                Text('* işareti herhangi bir rakamı temsil eder.'),
-                Text('Örnek: 532*******'),
-                Text('Örnek: ***123****'),
-                Text('Örnek: ********5860'),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          TextField(
-            controller: _descriptionController,
-            maxLength: 100,
-            decoration: const InputDecoration(
-              labelText: 'Numara açıklaması',
-              hintText: 'Örneğin: Aile, İş, Önemli kişi',
-              prefixIcon: Icon(Icons.description_outlined),
-              border: OutlineInputBorder(),
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          SizedBox(
-            height: 52,
-            child: ElevatedButton.icon(
-              onPressed: _isSaving ? null : _saveNumber,
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save),
-              label: Text(_isSaving ? 'Kaydediliyor...' : 'Numarayı Kaydet'),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

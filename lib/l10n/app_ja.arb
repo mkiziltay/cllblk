@@ -1,0 +1,259 @@
+{
+  "@@locale": "ja",
+  "appName": "CallBlocker",
+  "home": "ホーム",
+  "rules": "ブロックルール",
+  "history": "ブロックした通話",
+  "settings": "設定",
+  "allowedNumbers": "許可する番号",
+  "quickActions": "クイック操作",
+  "addRule": "新しいブロックルールを追加",
+  "addRuleSubtitle": "新しい電話番号パターンを作成",
+  "addAllowedNumber": "番号を追加",
+  "blockingRules": "ブロックルール",
+  "blockedCalls": "ブロックした通話",
+  "allowedNumbersCount": "許可する番号",
+  "refresh": "更新",
+  "save": "保存",
+  "delete": "削除",
+  "cancel": "キャンセル",
+  "edit": "編集",
+  "search": "検索",
+  "all": "すべて",
+  "active": "有効",
+  "inactive": "無効",
+  "description": "説明",
+  "countryRegion": "国 / 地域",
+  "numberPattern": "電話番号パターン",
+  "saveChanges": "変更を保存",
+  "saving": "保存中...",
+  "dataManagement": "データ管理",
+  "application": "アプリケーション",
+  "createBackup": "バックアップを作成",
+  "restoreBackup": "バックアップを復元",
+  "about": "アプリについて",
+  "navigationHome": "ホーム",
+  "navigationRules": "ルール",
+  "navigationHistory": "履歴",
+  "navigationSettings": "設定",
+  "permissionChecking": "権限を確認中...",
+  "contactsPermissionRequired": "連絡先へのアクセス権限が必要です",
+  "contactsPermissionDescription": "デュアルSIM端末で通話フィルタリングを正しく動作させるには、連絡先へのアクセス権限が必要です。",
+  "grantContactsPermission": "連絡先へのアクセスを許可",
+  "phonePermissionRequired": "電話の状態へのアクセス権限が必要です",
+  "phonePermissionDescription": "デュアルSIM端末でSIMの契約情報を確認するには、電話の状態へのアクセス権限が必要です。",
+  "grantPhonePermission": "電話の状態へのアクセスを許可",
+  "processing": "処理中...",
+  "blockingEnabled": "着信ブロックが有効です",
+  "blockingEnabledDescription": "連絡先へのアクセス権限とAndroidの通話スクリーニングの役割が有効になっています。",
+  "blockingNotEnabled": "着信ブロックはまだ有効になっていません",
+  "blockingNotEnabledDescription": "連絡先へのアクセス権限は許可されています。着信ブロックを使用するには、Androidの通話スクリーニングの役割を有効にしてください。",
+  "enableBlocking": "着信ブロックを有効にする",
+  "addAllowedNumberSubtitle": "信頼できる番号を管理し、ブロック対象から除外します。",
+  "contactsExplanationTitle": "連絡先へのアクセス権限が必要です",
+  "contactsExplanation": "CallBlockerがデュアルSIM端末でAndroidの通話スクリーニング機能と正しく連携するには、連絡先へのアクセス権限が必要です。",
+  "continueButton": "続行",
+  "notNow": "後で",
+  "roleExplanationTitle": "着信ブロックを有効にする",
+  "roleExplanation": "CallBlockerが着信をブロックルールに照らして確認するには、Androidの通話スクリーニングの役割が必要です。",
+  "contactsPermissionGranted": "連絡先へのアクセス権限が正常に有効になりました。",
+  "contactsPermissionDenied": "連絡先へのアクセス権限は有効になりませんでした。",
+  "phonePermissionGranted": "電話の状態へのアクセス権限が正常に有効になりました。",
+  "phonePermissionDenied": "電話の状態へのアクセス権限は有効になりませんでした。",
+  "roleGranted": "通話スクリーニングの役割が正常に有効になりました。",
+  "roleDenied": "通話スクリーニングの役割は有効になりませんでした。",
+  "dataLoadError": "データの読み込みに失敗しました",
+  "permissionCheckError": "権限の確認に失敗しました",
+  "roleCheckError": "通話スクリーニングの役割の確認に失敗しました",
+  "permissionRequestError": "権限のリクエストに失敗しました",
+  "contactsPermissionError": "連絡先へのアクセス権限を取得できませんでした",
+  "phonePermissionError": "電話の状態へのアクセス権限を取得できませんでした",
+  "rulesSearchHint": "ルール、番号、説明を検索...",
+  "noRulesYet": "ブロックルールはまだ追加されていません。",
+  "noMatchingRules": "検索条件に一致するルールは見つかりませんでした。",
+  "noDescription": "説明なし",
+  "selectedRules": "{count}件のルールを選択中",
+  "@selectedRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "選択を解除",
+  "selectVisible": "表示中の項目を選択",
+  "deselectVisible": "表示中の項目の選択を解除",
+  "enable": "有効にする",
+  "disable": "無効にする",
+  "bulkDelete": "一括削除",
+  "bulkDeleteConfirmation": "{count}件のルールが削除されます。この操作は取り消せません。続行しますか？",
+  "@bulkDeleteConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleDeleted": "ルールを削除しました。",
+  "rulesDeleted": "{count}件のルールを削除しました。",
+  "@rulesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleStatusUpdated": "{count}件のルールの状態を更新しました。",
+  "@ruleStatusUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesLoadError": "ルールの読み込みに失敗しました: {error}",
+  "@rulesLoadError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "ruleUpdateError": "状態の更新に失敗しました: {error}",
+  "@ruleUpdateError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "ruleDeleteError": "ルールの削除に失敗しました: {error}",
+  "@ruleDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "bulkUpdateError": "一括更新に失敗しました: {error}",
+  "@bulkUpdateError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "bulkDeleteError": "一括削除に失敗しました: {error}",
+  "@bulkDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "historyLoadError": "通話履歴の読み込みに失敗しました: {error}",
+  "@historyLoadError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "unknownDate": "不明な日付",
+  "deleteCallTitle": "通話履歴を削除",
+  "deleteCallConfirmation": "このブロックした通話の履歴を削除しますか？",
+  "deleteAllHistoryTitle": "すべての履歴を削除",
+  "deleteAllHistoryConfirmation": "ブロックした通話の履歴がすべて完全に削除されます。よろしいですか？",
+  "callDeleted": "通話履歴を削除しました。",
+  "callDeleteError": "履歴の削除に失敗しました: {error}",
+  "@callDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "allHistoryDeleted": "すべての通話履歴を削除しました。",
+  "historyDeleteError": "履歴の消去に失敗しました: {error}",
+  "@historyDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "deleteAllHistory": "すべての履歴を削除",
+  "retry": "再試行",
+  "noBlockedCalls": "ブロックした通話はまだありません。",
+  "unknownNumber": "不明な番号",
+  "matchedRule": "ルール: {description}",
+  "@matchedRule": {
+    "placeholders": {
+      "description": {
+        
+      }
+    }
+  },
+  "deleteRecord": "履歴を削除",
+  "patternEmpty": "電話番号パターンを空にすることはできません。",
+  "selectCountry": "国を選択してください。",
+  "invalidPattern": "数字と*のみ使用できます。",
+  "patternTooShort": "パターンは3文字以上で入力してください。",
+  "ruleUpdated": "ルールを正常に更新しました。",
+  "ruleSaved": "ルールを正常に保存しました。",
+  "operationFailed": "操作を完了できませんでした。",
+  "unexpectedError": "予期しないエラー",
+  "editBlockingRule": "ブロックルールを編集",
+  "newBlockingRule": "新しいブロックルール",
+  "editRuleDescription": "既存のブロックルールの情報を編集します。",
+  "createRuleDescription": "ブロックしたい電話番号のパターンを作成します。",
+  "wildcardDescription": "記号は任意の数字を表します。",
+  "example": "例",
+  "ruleDescription": "ルールの説明",
+  "ruleDescriptionHint": "例: 迷惑電話",
+  "saveRule": "ルールを保存",
+  "numbersLoadError": "番号の読み込みに失敗しました",
+  "allowedNumberDeleted": "許可された番号を削除しました。",
+  "numberDeleteError": "番号の削除に失敗しました",
+  "deleteAllNumbers": "すべての番号を削除",
+  "deleteAllNumbersConfirmation": "許可された番号がすべて削除されます。この操作は取り消せません。",
+  "deleteAll": "すべて削除",
+  "allAllowedNumbersDeleted": "許可された番号をすべて削除しました。",
+  "deleteNumber": "番号を削除",
+  "deleteNumberConfirmation": "許可する番号のリストから{description}を削除しますか？",
+  "@deleteNumberConfirmation": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "noAllowedNumbers": "許可された番号はまだありません。",
+  "addTrustedNumbersDescription": "信頼できる番号を追加できます。",
+  "allowedNumber": "許可する番号",
+  "numberPatternEmpty": "電話番号パターンを空にすることはできません。",
+  "countrySelectionRequired": "国を選択してください。",
+  "invalidNumberPattern": "数字とのみ使用できます。",
+  "numberPatternTooShort": "パターンは3文字以上で入力してください。",
+  "allowedNumberSaved": "許可する番号を正常に保存しました。",
+  "saveFailed": "保存に失敗しました。",
+  "addAllowedNumberDescription": "着信ブロックルールの対象から除外する電話番号を入力してください。",
+  "wildcardUsage": "ワイルドカードの使用方法",
+  "numberDescription": "番号の説明",
+  "numberDescriptionHint": "例: 家族、仕事、大切な人",
+  "saveNumber": "番号を保存",
+  "backupOptions": "バックアップオプション",
+  "includeCallHistory": "通話履歴を含める",
+  "includeCallHistoryDescription": "ブロックした通話の履歴もバックアップに含まれます。",
+  "continueLabel": "続行",
+  "backupCompleted": "バックアップが正常に完了しました。",
+  "backupCancelled": "バックアップをキャンセルしました。",
+  "backupFailed": "バックアップに失敗しました",
+  "restoreBackupConfirmation": "バックアップを復元しますか？",
+  "restoreBackupWarning": "既存のブロックルールと許可された番号は、バックアップ内のデータに置き換えられます。バックアップに通話履歴が含まれている場合、その履歴も置き換えられます。この操作は取り消せません。続行しますか？",
+  "backupRestored": "バックアップを正常に復元しました。",
+  "restoreCancelled": "復元をキャンセルしました。",
+  "restoreFailed": "バックアップの復元に失敗しました",
+  "createBackupDescription": "ルールと番号のバックアップを作成します。",
+  "restoreBackupDescription": "以前に作成したバックアップを復元します。"
+}

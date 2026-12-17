@@ -544,7 +544,7 @@ class CallScreeningServiceImpl : CallScreeningService() {
 
     private fun maskPhoneNumber(number: String?): String {
         if (number.isNullOrBlank()) {
-            return "Bilinmeyen numara"
+            return "Unknown Number"
         }
 
         val digits = number.filter { it.isDigit() }

@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../screens/home_screen.dart';
 import '../screens/rules_screen.dart';
 import '../screens/history_screen.dart';
@@ -16,11 +18,11 @@ class _AppNavigationState extends State<AppNavigation> {
   int _selectedIndex = 0;
   bool _isTransitionLoading = false;
 
-  bool _isLoading = false;
+  final GlobalKey<HomeScreenState> _homeKey =
+      GlobalKey<HomeScreenState>();
 
-  final GlobalKey<HomeScreenState> _homeKey = GlobalKey<HomeScreenState>();
-
-  final GlobalKey<RulesScreenState> _rulesKey = GlobalKey<RulesScreenState>();
+  final GlobalKey<RulesScreenState> _rulesKey =
+      GlobalKey<RulesScreenState>();
 
   final Set<int> _initializedScreens = {0};
 
@@ -69,7 +71,6 @@ class _AppNavigationState extends State<AppNavigation> {
         _isTransitionLoading = true;
       });
 
-      // Loading göstergesinin ekrana çizilmesine fırsat ver.
       await Future.delayed(const Duration(milliseconds: 100));
     }
 
@@ -99,6 +100,8 @@ class _AppNavigationState extends State<AppNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       body: Stack(
         children: [
@@ -115,7 +118,7 @@ class _AppNavigationState extends State<AppNavigation> {
           if (_isTransitionLoading)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withOpacity(0.12),
+                color: Colors.black.withValues(alpha:0.12),
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.all(20),
@@ -124,7 +127,7 @@ class _AppNavigationState extends State<AppNavigation> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
+                          color: Colors.black.withValues(alpha:0.08),
                           blurRadius: 12,
                         ),
                       ],
@@ -139,23 +142,26 @@ class _AppNavigationState extends State<AppNavigation> {
 
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: _isLoading ? null : _onDestinationSelected,
-        destinations: const [
+        onDestinationSelected: _onDestinationSelected,
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Ana Sayfa',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: l10n.navigationHome,
           ),
           NavigationDestination(
-            icon: Icon(Icons.shield_outlined),
-            selectedIcon: Icon(Icons.shield),
-            label: 'Kurallar',
+            icon: const Icon(Icons.shield_outlined),
+            selectedIcon: const Icon(Icons.shield),
+            label: l10n.navigationRules,
           ),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Geçmiş'),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Ayarlar',
+            icon: const Icon(Icons.history),
+            label: l10n.navigationHistory,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+            label: l10n.navigationSettings,
           ),
         ],
       ),

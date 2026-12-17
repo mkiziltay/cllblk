@@ -1,0 +1,259 @@
+{
+  "@@locale": "ru",
+  "appName": "CallBlocker",
+  "home": "Главная",
+  "rules": "Правила блокировки",
+  "history": "Заблокированные вызовы",
+  "settings": "Настройки",
+  "allowedNumbers": "Разрешённые номера",
+  "quickActions": "Быстрые действия",
+  "addRule": "Добавить новое правило блокировки",
+  "addRuleSubtitle": "Создать новый шаблон номера",
+  "addAllowedNumber": "Добавить номер",
+  "blockingRules": "Правила блокировки",
+  "blockedCalls": "Заблокированные вызовы",
+  "allowedNumbersCount": "Разрешённые номера",
+  "refresh": "Обновить",
+  "save": "Сохранить",
+  "delete": "Удалить",
+  "cancel": "Отмена",
+  "edit": "Изменить",
+  "search": "Поиск",
+  "all": "Все",
+  "active": "Активно",
+  "inactive": "Неактивно",
+  "description": "Описание",
+  "countryRegion": "Страна / Регион",
+  "numberPattern": "Шаблон номера",
+  "saveChanges": "Сохранить изменения",
+  "saving": "Сохранение...",
+  "dataManagement": "УПРАВЛЕНИЕ ДАННЫМИ",
+  "application": "ПРИЛОЖЕНИЕ",
+  "createBackup": "Создать резервную копию",
+  "restoreBackup": "Восстановить резервную копию",
+  "about": "О приложении",
+  "navigationHome": "Главная",
+  "navigationRules": "Правила",
+  "navigationHistory": "История",
+  "navigationSettings": "Настройки",
+  "permissionChecking": "Проверка разрешений...",
+  "contactsPermissionRequired": "Требуется разрешение на доступ к контактам",
+  "contactsPermissionDescription": "Разрешение на доступ к контактам необходимо для правильной работы фильтрации вызовов на устройствах с двумя SIM-картами.",
+  "grantContactsPermission": "Разрешить доступ к контактам",
+  "phonePermissionRequired": "Требуется разрешение на доступ к состоянию телефона",
+  "phonePermissionDescription": "Разрешение на доступ к состоянию телефона необходимо для проверки информации о SIM-картах на устройствах с двумя SIM-картами.",
+  "grantPhonePermission": "Разрешить доступ к состоянию телефона",
+  "processing": "Обработка...",
+  "blockingEnabled": "Блокировка вызовов включена",
+  "blockingEnabledDescription": "Разрешение на доступ к контактам и роль фильтрации вызовов Android включены.",
+  "blockingNotEnabled": "Блокировка вызовов ещё не включена",
+  "blockingNotEnabledDescription": "Разрешение на доступ к контактам предоставлено. Включите роль фильтрации вызовов Android, чтобы использовать блокировку вызовов.",
+  "enableBlocking": "Включить блокировку вызовов",
+  "addAllowedNumberSubtitle": "Управляйте доверенными номерами и исключайте их из блокировки.",
+  "contactsExplanationTitle": "Требуется разрешение на доступ к контактам",
+  "contactsExplanation": "Для правильной работы с механизмом фильтрации вызовов Android на устройствах с двумя SIM-картами CallBlocker необходим доступ к контактам.",
+  "continueButton": "Продолжить",
+  "notNow": "Не сейчас",
+  "roleExplanationTitle": "Включить блокировку вызовов",
+  "roleExplanation": "CallBlocker необходима роль фильтрации вызовов Android, чтобы проверять входящие вызовы в соответствии с вашими правилами блокировки.",
+  "contactsPermissionGranted": "Доступ к контактам успешно разрешён.",
+  "contactsPermissionDenied": "Доступ к контактам не был разрешён.",
+  "phonePermissionGranted": "Доступ к состоянию телефона успешно разрешён.",
+  "phonePermissionDenied": "Доступ к состоянию телефона не был разрешён.",
+  "roleGranted": "Роль фильтрации вызовов успешно включена.",
+  "roleDenied": "Роль фильтрации вызовов не была включена.",
+  "dataLoadError": "Не удалось загрузить данные",
+  "permissionCheckError": "Не удалось проверить разрешения",
+  "roleCheckError": "Не удалось проверить роль фильтрации вызовов",
+  "permissionRequestError": "Не удалось запросить разрешение",
+  "contactsPermissionError": "Не удалось получить разрешение на доступ к контактам",
+  "phonePermissionError": "Не удалось получить разрешение на доступ к состоянию телефона",
+  "rulesSearchHint": "Поиск правил, номеров или описаний...",
+  "noRulesYet": "Правила блокировки ещё не добавлены.",
+  "noMatchingRules": "Правила, соответствующие вашему запросу, не найдены.",
+  "noDescription": "Без описания",
+  "selectedRules": "Выбрано правил: {count}",
+  "@selectedRules": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "Снять выделение",
+  "selectVisible": "Выбрать видимые",
+  "deselectVisible": "Снять выделение с видимых",
+  "enable": "Включить",
+  "disable": "Отключить",
+  "bulkDelete": "Удалить выбранные",
+  "bulkDeleteConfirmation": "Будет удалено правил: {count}. Это действие нельзя отменить. Продолжить?",
+  "@bulkDeleteConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleDeleted": "Правило удалено.",
+  "rulesDeleted": "Удалено правил: {count}.",
+  "@rulesDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleStatusUpdated": "Статус обновлён для правил: {count}.",
+  "@ruleStatusUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesLoadError": "Не удалось загрузить правила: {error}",
+  "@rulesLoadError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "ruleUpdateError": "Не удалось обновить статус: {error}",
+  "@ruleUpdateError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "ruleDeleteError": "Не удалось удалить правило: {error}",
+  "@ruleDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "bulkUpdateError": "Не удалось выполнить массовое обновление: {error}",
+  "@bulkUpdateError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "bulkDeleteError": "Не удалось выполнить массовое удаление: {error}",
+  "@bulkDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "historyLoadError": "Не удалось загрузить историю вызовов: {error}",
+  "@historyLoadError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "unknownDate": "Неизвестная дата",
+  "deleteCallTitle": "Удалить запись о вызове",
+  "deleteCallConfirmation": "Вы хотите удалить эту запись о заблокированном вызове?",
+  "deleteAllHistoryTitle": "Удалить всю историю",
+  "deleteAllHistoryConfirmation": "Все записи о заблокированных вызовах будут удалены без возможности восстановления. Вы уверены?",
+  "callDeleted": "Запись о вызове удалена.",
+  "callDeleteError": "Не удалось удалить запись: {error}",
+  "@callDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "allHistoryDeleted": "Вся история вызовов удалена.",
+  "historyDeleteError": "Не удалось очистить историю: {error}",
+  "@historyDeleteError": {
+    "placeholders": {
+      "error": {
+        
+      }
+    }
+  },
+  "deleteAllHistory": "Удалить всю историю",
+  "retry": "Повторить",
+  "noBlockedCalls": "Заблокированных вызовов пока нет.",
+  "unknownNumber": "Неизвестный номер",
+  "matchedRule": "Правило: {description}",
+  "@matchedRule": {
+    "placeholders": {
+      "description": {
+        
+      }
+    }
+  },
+  "deleteRecord": "Удалить запись",
+  "patternEmpty": "Шаблон номера не может быть пустым.",
+  "selectCountry": "Пожалуйста, выберите страну.",
+  "invalidPattern": "Разрешены только цифры и символ *.",
+  "patternTooShort": "Шаблон должен содержать не менее 3 символов.",
+  "ruleUpdated": "Правило успешно обновлено.",
+  "ruleSaved": "Правило успешно сохранено.",
+  "operationFailed": "Не удалось выполнить операцию.",
+  "unexpectedError": "Непредвиденная ошибка",
+  "editBlockingRule": "Изменить правило блокировки",
+  "newBlockingRule": "Новое правило блокировки",
+  "editRuleDescription": "Измените информацию существующего правила блокировки.",
+  "createRuleDescription": "Создайте шаблон для телефонных номеров, которые хотите заблокировать.",
+  "wildcardDescription": "Символ * обозначает любую цифру.",
+  "example": "Пример",
+  "ruleDescription": "Описание правила",
+  "ruleDescriptionHint": "Например: Нежелательные звонки",
+  "saveRule": "Сохранить правило",
+  "numbersLoadError": "Не удалось загрузить номера",
+  "allowedNumberDeleted": "Разрешённый номер удалён.",
+  "numberDeleteError": "Не удалось удалить номер",
+  "deleteAllNumbers": "Удалить все номера",
+  "deleteAllNumbersConfirmation": "Все разрешённые номера будут удалены. Это действие нельзя отменить.",
+  "deleteAll": "Удалить все",
+  "allAllowedNumbersDeleted": "Все разрешённые номера удалены.",
+  "deleteNumber": "Удалить номер",
+  "deleteNumberConfirmation": "Удалить {description} из списка разрешённых номеров?",
+  "@deleteNumberConfirmation": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "noAllowedNumbers": "Разрешённых номеров пока нет.",
+  "addTrustedNumbersDescription": "Вы можете добавить доверенные номера.",
+  "allowedNumber": "Разрешённый номер",
+  "numberPatternEmpty": "Шаблон номера не может быть пустым.",
+  "countrySelectionRequired": "Пожалуйста, выберите страну.",
+  "invalidNumberPattern": "Разрешены только цифры и символ *.",
+  "numberPatternTooShort": "Шаблон должен содержать не менее 3 символов.",
+  "allowedNumberSaved": "Разрешённый номер успешно сохранён.",
+  "saveFailed": "Не удалось сохранить.",
+  "addAllowedNumberDescription": "Введите номер телефона, который хотите исключить из правил блокировки вызовов.",
+  "wildcardUsage": "Использование подстановочного символа",
+  "numberDescription": "Описание номера",
+  "numberDescriptionHint": "Например: Семья, Работа, Важный человек",
+  "saveNumber": "Сохранить номер",
+  "backupOptions": "Параметры резервного копирования",
+  "includeCallHistory": "Включить историю вызовов",
+  "includeCallHistoryDescription": "Записи о заблокированных вызовах также будут включены в резервную копию.",
+  "continueLabel": "Продолжить",
+  "backupCompleted": "Резервная копия успешно создана.",
+  "backupCancelled": "Создание резервной копии отменено.",
+  "backupFailed": "Не удалось создать резервную копию",
+  "restoreBackupConfirmation": "Восстановить резервную копию?",
+  "restoreBackupWarning": "Существующие правила блокировки и разрешённые номера будут заменены данными из резервной копии. Если резервная копия содержит историю вызовов, она также будет заменена. Это действие нельзя отменить. Продолжить?",
+  "backupRestored": "Резервная копия успешно восстановлена.",
+  "restoreCancelled": "Восстановление отменено.",
+  "restoreFailed": "Не удалось восстановить резервную копию",
+  "createBackupDescription": "Создайте резервную копию правил и номеров.",
+  "restoreBackupDescription": "Восстановите ранее созданную резервную копию."
+}
